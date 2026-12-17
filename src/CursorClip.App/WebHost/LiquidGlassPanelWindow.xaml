@@ -1,0 +1,13 @@
+<Window x:Class="CursorClip.App.WebHost.LiquidGlassPanelWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+        Title="CursorClip" Width="360" Height="520"
+        WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="False"
+        Background="Transparent" Topmost="True" ShowInTaskbar="False">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="0" GlassFrameThickness="-1" CornerRadius="16"
+                      ResizeBorderThickness="0" UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+    <wv2:WebView2 x:Name="WebView" DefaultBackgroundColor="Transparent" />
+</Window>

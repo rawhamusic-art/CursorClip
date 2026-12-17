@@ -1,0 +1,1364 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CursorClip 全23機能 1つずつ体験チュートリアル</title>
+  <style>
+    :root {
+      --bg: radial-gradient(960px 520px at 14% -8%, rgba(186, 230, 253, 0.55), transparent 65%),
+            radial-gradient(840px 460px at 90% 0%, rgba(224, 242, 254, 0.72), transparent 62%),
+            #f2f6fb;
+      --glass: rgba(255, 255, 255, 0.84);
+      --glass-soft: rgba(255, 255, 255, 0.62);
+      --border: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(15, 23, 42, 0.16);
+      --rim: rgba(255, 255, 255, 0.96);
+      --text: #181c24;
+      --sub: #576071;
+      --muted: #8490a3;
+      --accent: #0a84ff;
+      --accent-soft: rgba(10, 132, 255, 0.11);
+      --emerald: #059669;
+      --amber: #d97706;
+      --font-sans: 'Segoe UI Variable Display', 'Segoe UI', 'Yu Gothic UI', 'Meiryo', system-ui, sans-serif;
+      --font-mono: 'Cascadia Code', 'Consolas', ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 18px 36px;
+      display: grid;
+      grid-template-columns: 290px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .shell { grid-template-columns: 1fr; padding: 12px 12px 28px; gap: 12px; }
+      .sidebar { position: static; max-height: none; }
+      .side-list { display: none; }
+      .mobile-picker { display: block !important; }
+      .stage { padding: 16px; min-height: auto; }
+    }
+    .mobile-picker { display: none; margin-top: 10px; }
+
+    .card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 var(--rim), 0 12px 34px rgba(15, 23, 42, 0.08);
+      border-radius: 22px;
+      backdrop-filter: blur(22px) saturate(150%);
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: sticky;
+      top: 16px;
+      max-height: calc(100vh - 32px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .side-head {
+      padding: 16px 16px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .side-head h1 { margin: 0; font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .side-progress {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--sub);
+    }
+    .prog-track {
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+      margin-top: 5px;
+    }
+    .prog-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 220ms ease;
+    }
+
+    .side-list {
+      overflow-y: auto;
+      padding: 8px;
+      flex: 1;
+    }
+
+    .cat-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      padding: 10px 10px 4px;
+    }
+
+    .nav-item {
+      width: 100%;
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      padding: 7px 10px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: background 110ms ease;
+    }
+    .nav-item:hover { background: rgba(15, 23, 42, 0.045); }
+    .nav-item.active {
+      background: #fff;
+      border-color: rgba(10, 132, 255, 0.25);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      font-weight: 700;
+      color: #0369a1;
+    }
+
+    .num-pill {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      width: 24px;
+      height: 20px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      background: rgba(15, 23, 42, 0.06);
+      color: var(--sub);
+      flex-shrink: 0;
+    }
+    .nav-item.active .num-pill { background: var(--accent); color: #fff; }
+    .nav-item .nav-title { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nav-item .done-mark { color: var(--emerald); font-weight: 800; font-size: 12px; opacity: 0; }
+    .nav-item.done .done-mark { opacity: 1; }
+
+    /* Main Lesson Stage */
+    .stage {
+      padding: 24px 26px;
+      min-height: 600px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .lesson-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+    }
+
+    .lesson-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .lesson-top h2 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+    .lesson-top p { margin: 6px 0 0; font-size: 13.5px; color: var(--sub); max-width: 680px; }
+
+    /* Key Steps Box */
+    .steps-box {
+      background: rgba(10, 132, 255, 0.06);
+      border: 1px solid rgba(10, 132, 255, 0.18);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+    .steps-box-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #0369a1;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .step-ol {
+      margin: 0;
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      color: #153a66;
+    }
+    .step-tip {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(10, 132, 255, 0.22);
+      font-size: 12px;
+      color: #36577d;
+    }
+
+    kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      padding: 1px 7px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text);
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.18);
+      border-bottom-width: 2px;
+      border-radius: 7px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+      margin: 0 1px;
+    }
+
+    /* Playground Box */
+    .playground {
+      background: var(--glass-soft);
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 var(--rim);
+      border-radius: 18px;
+      padding: 18px;
+      flex: 1;
+    }
+
+    .pg-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--sub);
+      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 #fff, 0 1px 3px rgba(15, 23, 42, 0.06);
+      transition: all 120ms ease;
+    }
+    .btn:hover { background: #fff; border-color: rgba(15, 23, 42, 0.3); }
+    .btn:active { transform: scale(0.97); }
+    .btn.primary { background: #0a84ff; color: #fff; border-color: #0070e0; box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 3px 10px rgba(10,132,255,0.25); }
+    .btn.primary:hover { background: #0077ed; }
+    .btn.amber { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+    .btn.active { background: #0a84ff; color: #fff; border-color: #0070e0; }
+
+    .input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+    .input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.14); }
+
+    .row-flex { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .mini-window {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px;
+      box-shadow: inset 0 1px 0 #fff, 0 10px 28px rgba(15, 23, 42, 0.08);
+    }
+
+    .item-line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      font-size: 13px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 100ms ease;
+    }
+    .item-line:hover { background: rgba(15, 23, 42, 0.045); }
+    .item-line.sel { background: rgba(15, 23, 42, 0.08); font-weight: 600; }
+    .item-line.blue { background: #0a84ff; color: #fff; font-weight: 600; }
+    .item-line.blue .meta { color: rgba(255,255,255,0.85); }
+    .item-line .meta { margin-left: auto; font-size: 11.5px; color: var(--muted); }
+    .dot-num { width: 19px; height: 19px; border-radius: 999px; background: #fff; color: #0a84ff; font-size: 11px; font-weight: 800; display: grid; place-items: center; }
+
+    .out-box {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px dashed var(--border-strong);
+      font-size: 13px;
+      white-space: pre-wrap;
+      min-height: 48px;
+    }
+
+    .lesson-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .canvas-box {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      cursor: crosshair;
+      background: #0f172a;
+      user-select: none;
+    }
+    .canvas-box canvas { display: block; width: 100%; height: auto; }
+
+    .loupe {
+      position: absolute; pointer-events: none; width: 116px;
+      background: rgba(255,255,255,0.95); border: 1px solid rgba(15,23,42,0.18);
+      border-radius: 14px; padding: 6px; box-shadow: 0 10px 26px rgba(15,23,42,0.22);
+      display: none; z-index: 6;
+    }
+    .loupe canvas { width: 102px; height: 102px; border-radius: 8px; image-rendering: pixelated; border: 1px solid rgba(15,23,42,0.12); }
+
+    .sv-box { position: relative; width: 100%; height: 150px; border-radius: 14px; cursor: crosshair; border: 1px solid var(--border-strong); overflow: hidden; }
+    .sv-dot { position: absolute; width: 16px; height: 16px; border-radius: 999px; border: 2.5px solid #fff; box-shadow: 0 0 0 1.5px rgba(15,23,42,0.35); transform: translate(-50%,-50%); pointer-events: none; }
+    .hue-bar { width: 100%; height: 14px; border-radius: 999px; background: linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00); appearance: none; margin: 10px 0; cursor: pointer; }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px;
+      padding: 10px 16px; border-radius: 999px;
+      background: rgba(24, 28, 36, 0.92); color: #fff; font-size: 12.5px; font-weight: 500;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.25);
+      opacity: 0; transform: translateY(8px); pointer-events: none; transition: all 150ms ease; z-index: 99;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- Left Sidebar: All 23 features one by one -->
+    <aside class="card sidebar">
+      <div class="side-head">
+        <h1>CursorClip 機能ガイド</h1>
+        <div class="side-progress">
+          <span>全 24 レッスン（1つずつ体験）</span>
+          <strong id="prog-text">0 / 24</strong>
+        </div>
+        <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+        <select id="mobile-select" class="input mobile-picker" aria-label="機能を選択"></select>
+      </div>
+      <div class="side-list" id="side-list"></div>
+    </aside>
+
+    <!-- Right Main Focus Lesson -->
+    <main class="card stage">
+      <div class="lesson-top">
+        <div>
+          <div class="lesson-kicker"><span id="l-cat"></span> · <span id="l-num"></span></div>
+          <h2 id="l-title"></h2>
+          <p id="l-desc"></p>
+        </div>
+        <button class="btn" id="btn-mark-done">体験済みにする</button>
+      </div>
+
+      <div class="steps-box">
+        <div class="steps-box-title">実アプリでの操作手順（キーガイド）</div>
+        <ol class="step-ol" id="l-steps"></ol>
+        <div class="step-tip" id="l-tip" style="display:none;"></div>
+      </div>
+
+      <div class="playground">
+        <div class="pg-label">
+          <span>ここで実際に試してみよう</span>
+          <span id="pg-hint" style="font-weight:500;color:var(--muted);"></span>
+        </div>
+        <div id="pg-body"></div>
+      </div>
+
+      <div class="lesson-footer">
+        <button class="btn" id="btn-prev">← 前の機能</button>
+        <span id="l-counter" style="font-size:12px;color:var(--muted);"></span>
+        <button class="btn primary" id="btn-next">次の機能 →</button>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const toastEl = document.getElementById('toast');
+    let toastTimer;
+    function toast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+    }
+
+    function loadDone() {
+      try { return JSON.parse(localStorage.getItem('cc_tut_done') || '[]'); } catch { return []; }
+    }
+    function saveDone() {
+      try { localStorage.setItem('cc_tut_done', JSON.stringify([...doneSet])); } catch {}
+    }
+    const doneSet = new Set(loadDone());
+    function markDone(id) {
+      if (!doneSet.has(id)) {
+        doneSet.add(id);
+        saveDone();
+        renderSidebar();
+        updateProgress();
+      }
+    }
+
+    // All 23 features + #24 Privacy/AutoStart individually crafted!
+    const lessons = [
+      // A. 履歴管理・呼び出し
+      {
+        id: '01', cat: 'A. 履歴管理・呼び出し', title: 'リアルタイム履歴記録',
+        desc: '普段どおりコピーするだけで、テキスト・画像・URL・カラーコード・ファイルパスをバックグラウンドで自動分類して保存します。',
+        steps: [
+          'どのアプリでも普段どおり <kbd>Ctrl</kbd>+<kbd>C</kbd> でコピーします。',
+          'CursorClip がテキスト・URL・カラーコード・画像・ファイルを自動判定し、履歴 DB へ暗号化保存します（画像はローカルの専用フォルダへ保存）。'
+        ],
+        tip: 'コピー処理自体は一切ブロックしないため、通常のコピペ速度に影響しません。',
+        hint: '下の入力欄に文字・URL・#カラーコードを入れて「コピー再現」を押してください',
+        mount(root, done) {
+          const items = [
+            { type: 'Text', val: '明日の定例は 14:00 開始です' },
+            { type: 'Url', val: 'https://github.com/dotnet/wpf' },
+            { type: 'Color', val: '#38BDF8' }
+          ];
+          root.innerHTML = `
+            <div class="row-flex" style="margin-bottom:12px;">
+              <input id="p01-in" class="input" style="flex:1;" value="#34D399" placeholder="テキスト / https://... / #RRGGBB" />
+              <button class="btn primary" id="p01-add">コピー再現 (Ctrl+C)</button>
+            </div>
+            <div class="row-flex" style="margin-bottom:12px;">
+              <button class="btn" data-sample="https://github.com/rawhamusic-art/CursorClip">URL を試す</button>
+              <button class="btn" data-sample="#F43F5E">カラーコードを試す</button>
+              <button class="btn" data-sample="C:\\Users\\demo\\Downloads\\report.pdf">ファイルを試す</button>
+            </div>
+            <div class="mini-window" id="p01-list"></div>`;
+          const render = () => {
+            root.querySelector('#p01-list').innerHTML = items.map(it => `
+              <div class="item-line">
+                <span style="padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700;background:${it.type==='Color'?it.val:'rgba(10,132,255,0.12)'};color:${it.type==='Color'?'#fff':'#0369a1'};">${it.type}</span>
+                <span>${it.val}</span>
+              </div>`).join('');
+          };
+          const add = val => {
+            if (!val.trim()) return;
+            const type = /^https?:\/\//i.test(val) ? 'Url' : /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(val) ? 'Color' : /^[a-z]:\\/i.test(val) ? 'Files' : 'Text';
+            items.unshift({ type, val });
+            render(); done(); toast(`[${type}] に自動分類して記録しました`);
+          };
+          root.querySelector('#p01-add').onclick = () => add(root.querySelector('#p01-in').value);
+          root.querySelectorAll('[data-sample]').forEach(b => b.onclick = () => { root.querySelector('#p01-in').value = b.dataset.sample; add(b.dataset.sample); });
+          render();
+        }
+      },
+      {
+        id: '02', cat: 'A. 履歴管理・呼び出し', title: '保存ポリシー（期間・件数・画像個別期限）',
+        desc: '既定は「30 日・最大 1,000 件」。設定画面から無期限・無制限まで自由に変更でき、ピン留め項目は自動削除から保護されます。',
+        steps: [
+          'パネル右上の <kbd>⋯</kbd> → <strong>設定</strong>（またはトレイ右クリック → 設定）を開きます。',
+          '上部タブの <strong>保存ポリシー</strong> を選び、保存期間・最大件数・画像保持期間を調整します。',
+          '<strong>今すぐ整理を実行</strong> で不要な古い履歴を即座にクリーンアップできます。'
+        ],
+        tip: '「ピン留め項目を除外」が ON なら、大事な定型文や連絡先は期限が過ぎても消えません。',
+        hint: '保存日数を変えて「整理シミュレーション」を押してください',
+        mount(root, done) {
+          const sample = [
+            { title: '★ 自分のメールアドレス（ピン留め）', age: 45, img: false, pin: true },
+            { title: '昨日のチャット下書き', age: 1, img: false, pin: false },
+            { title: '2週間前のスクショ.png', age: 14, img: true, pin: false },
+            { title: '40日前のメモ', age: 40, img: false, pin: false }
+          ];
+          root.innerHTML = `
+            <div class="row-flex" style="margin-bottom:12px;">
+              <label style="font-size:12.5px;">保存期間:
+                <select id="p02-days" class="input" style="width:110px;display:inline-block;padding:5px 8px;">
+                  <option value="7">7 日</option><option value="30" selected>30 日</option><option value="999">無期限</option>
+                </select>
+              </label>
+              <label style="font-size:12.5px;">画像期限:
+                <select id="p02-img" class="input" style="width:110px;display:inline-block;padding:5px 8px;">
+                  <option value="7">7 日</option><option value="30" selected>30 日</option>
+                </select>
+              </label>
+              <button class="btn primary" id="p02-run">整理シミュレーション</button>
+            </div>
+            <div class="mini-window" id="p02-list"></div>`;
+          const run = (mark) => {
+            const d = Number(root.querySelector('#p02-days').value);
+            const imgD = Number(root.querySelector('#p02-img').value);
+            root.querySelector('#p02-list').innerHTML = sample.map(x => {
+              const expired = !x.pin && (x.age > d || (x.img && x.age > imgD));
+              return `<div class="item-line" style="opacity:${expired?0.42:1};text-decoration:${expired?'line-through':'none'};">
+                <span>${x.title}</span>
+                <span class="meta">${x.age}日前 · ${expired ? '削除対象' : x.pin ? 'ピン保護' : '保持'}</span>
+              </div>`;
+            }).join('');
+            if (mark) { done(); toast('保持ポリシーをシミュレーションしました'); }
+          };
+          root.querySelector('#p02-run').onclick = () => run(true);
+          run(false);
+        }
+      },
+      {
+        id: '03', cat: 'A. 履歴管理・呼び出し', title: 'カーソル位置即出現（目線移動ゼロ）',
+        desc: 'ホットキーを押した瞬間、マウスカーソル（または設定によりキャレット位置）のちょうど 1 行目直下にパネルが出現します。',
+        steps: [
+          'どのアプリで作業中でも <kbd>Alt</kbd>+<kbd>V</kbd> を<strong>ポンと押してすぐ離します</strong>。',
+          'カーソルのすぐ下にパネルが開いたまま表示されます（画面端でも自動で内側に収まります）。',
+          '閉じるには <kbd>Esc</kbd>、パネル外クリック、またはもう一度 <kbd>Alt</kbd>+<kbd>V</kbd> を押します。'
+        ],
+        tip: 'マルチモニタや高 DPI（125%/150%/175%）でも画面外にはみ出さないよう自動クランプされます。',
+        hint: '下の仮想デスクトップの好きな場所（端でもOK）をクリックしてみてください',
+        mount(root, done) {
+          root.innerHTML = `
+            <div id="p03-desk" style="position:relative;height:250px;border-radius:14px;background:linear-gradient(135deg,#e0f2fe,#f8fafc);border:1px solid var(--border-strong);overflow:hidden;cursor:pointer;">
+              <div style="position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:13px;pointer-events:none;">この枠内の好きな場所（右下端など）をクリック</div>
+              <div id="p03-pop" style="position:absolute;width:190px;padding:8px;border-radius:14px;background:rgba(255,255,255,0.94);border:1px solid rgba(15,23,42,0.14);box-shadow:0 12px 26px rgba(15,23,42,0.14);display:none;pointer-events:none;font-size:12px;">
+                <div style="font-size:10px;color:var(--muted);margin-bottom:4px;">🔍 検索...</div>
+                <div style="padding:5px 7px;border-radius:8px;background:rgba(10,132,255,0.14);font-weight:700;">1行目がカーソル直下</div>
+                <div style="padding:5px 7px;color:var(--sub);">2行目の履歴項目</div>
+              </div>
+            </div>`;
+          const desk = root.querySelector('#p03-desk'), pop = root.querySelector('#p03-pop');
+          desk.onclick = e => {
+            const r = desk.getBoundingClientRect();
+            const x = e.clientX - r.left, y = e.clientY - r.top;
+            const left = Math.max(8, Math.min(r.width - 198, x - 20));
+            const top = Math.max(8, Math.min(r.height - 106, y - 34));
+            pop.style.left = left + 'px'; pop.style.top = top + 'px'; pop.style.display = 'block';
+            done(); toast('カーソル位置へクランプ表示しました');
+          };
+        }
+      },
+      {
+        id: '04', cat: 'A. 履歴管理・呼び出し', title: '片手ホールド即貼り付け',
+        desc: 'Alt を押しっぱなしにして V をトントン押して選び、指を離した瞬間に元のアプリへ自動で貼り付けます。',
+        steps: [
+          '<kbd>Alt</kbd> を<strong>押しっぱなし</strong>にしたまま <kbd>V</kbd> を押してパネルを開きます。',
+          '<kbd>Alt</kbd> を離さずにもう一度 <kbd>V</kbd>（逆順は <kbd>Shift</kbd>+<kbd>V</kbd>）をトントン押して候補を選びます。',
+          '選び終わったら <kbd>Alt</kbd> から<strong>指を離すだけ</strong>で、元のアプリに即貼り付けされます！'
+        ],
+        tip: '逆に、Alt+V をポンと押してすぐ離したとき（連打なし・500ms未満）はパネルが開いたまま残るので、Space プレビューや検索へそのまま入れます！',
+        hint: '「Alt ホールド + V」を数回押してから「Alt を離す」を押してください',
+        mount(root, done) {
+          const rows = ['1. お世話になっております。', '2. https://github.com/dotnet/wpf', '3. #38BDF8', '4. 明日の打ち合わせは 14:00 からです。'];
+          let idx = 0, holding = false;
+          root.innerHTML = `
+            <div class="row-flex" style="margin-bottom:10px;">
+              <button class="btn primary" id="p04-next">Alt ホールド + V（次へ）</button>
+              <button class="btn" id="p04-prev">Alt+Shift+V（前へ）</button>
+              <button class="btn primary" id="p04-rel">Alt を離す（即貼り付け！）</button>
+            </div>
+            <div class="mini-window" id="p04-list" style="margin-bottom:10px;"></div>
+            <div class="out-box" id="p04-out">貼り付け先（ここに即貼り付けされます）</div>`;
+          const render = () => {
+            root.querySelector('#p04-list').innerHTML = rows.map((r, i) =>
+              `<div class="item-line ${i===idx ? (holding?'blue':'sel') : ''}"><span>${r}</span><span class="meta">${i===idx && holding ? '離すと貼付' : ''}</span></div>`).join('');
+          };
+          root.querySelector('#p04-next').onclick = () => { holding = true; idx = (idx + 1) % rows.length; render(); };
+          root.querySelector('#p04-prev').onclick = () => { holding = true; idx = (idx - 1 + rows.length) % rows.length; render(); };
+          root.querySelector('#p04-rel').onclick = () => {
+            holding = false; render();
+            root.querySelector('#p04-out').textContent = `【即貼り付け完了】\n${rows[idx]}`;
+            done(); toast('Alt 解放で即貼り付け完了！');
+          };
+          render();
+        }
+      },
+      {
+        id: '05', cat: 'A. 履歴管理・呼び出し', title: 'まとめて貼り付け（複数選択）',
+        desc: 'Excel のセル選択のように複数項目を選び、改行で結合して一括貼り付け、または順番に連続貼り付けできます。',
+        steps: [
+          '<kbd>Alt</kbd>+<kbd>V</kbd> をポンと押してパネルを開きます。',
+          '<kbd>Ctrl</kbd>+クリック（または <kbd>Shift</kbd>+<kbd>↑</kbd><kbd>↓</kbd>）で複数項目を選択します（青い番号バッジ <kbd>1</kbd> <kbd>2</kbd> が付きます）。',
+          '<kbd>Enter</kbd> を押すとまとめて貼り付けられます（結合／連続の切替は下部ピルまたは設定から）。'
+        ],
+        hint: '下の項目を複数クリックして番号を付けてから「まとめて貼り付け」を押してください',
+        mount(root, done) {
+          const rows = ['株式会社アトラス', '田中 太郎 様', 'info@example.com', '03-1234-5678'];
+          let sel = [0, 1], join = true;
+          root.innerHTML = `
+            <div class="mini-window" id="p05-list" style="margin-bottom:10px;"></div>
+            <div class="row-flex" style="margin-bottom:10px;">
+              <button class="btn" id="p05-mode">方式: 改行結合</button>
+              <button class="btn primary" id="p05-paste">まとめて貼り付け (Enter)</button>
+            </div>
+            <div class="out-box" id="p05-out">選択した順に結合または連続貼り付けされます</div>`;
+          const render = () => {
+            root.querySelector('#p05-list').innerHTML = rows.map((r, i) => {
+              const o = sel.indexOf(i);
+              return `<div class="item-line ${o>=0?'blue':''}" data-i="${i}"><span>${r}</span><span class="meta">${o>=0?`<span class="dot-num">${o+1}</span>`:'クリックで選択'}</span></div>`;
+            }).join('');
+            root.querySelectorAll('[data-i]').forEach(el => el.onclick = () => {
+              const i = Number(el.dataset.i);
+              sel = sel.includes(i) ? (sel.length > 1 ? sel.filter(x => x !== i) : sel) : [...sel, i];
+              render();
+            });
+            root.querySelector('#p05-mode').textContent = join ? '方式: 改行結合' : '方式: 連続貼り付け';
+          };
+          root.querySelector('#p05-mode').onclick = () => { join = !join; render(); };
+          root.querySelector('#p05-paste').onclick = () => {
+            const picked = sel.map(i => rows[i]);
+            root.querySelector('#p05-out').textContent = join ? picked.join('\n') : picked.map((t, k) => `[連続 ${k+1}回目] ${t}`).join('\n');
+            done(); toast(`${picked.length} 件をまとめて貼り付けました`);
+          };
+          render();
+        }
+      },
+      {
+        id: '06', cat: 'A. 履歴管理・呼び出し', title: 'Space 拡大プレビュー',
+        desc: 'パネルの横に独立したフロストガラスのプレビューカードを展開し、長文・画像・OCR テキストを見比べながら選択できます。',
+        steps: [
+          '<strong>Step 1：</strong><kbd>Alt</kbd>+<kbd>V</kbd> を<strong>ポンと押してすぐ離します</strong>（連打せず離すとパネルが開いたまま残ります）。',
+          '<strong>Step 2：</strong>検索欄が空のまま <kbd>Space</kbd> を押します（検索文字を入力中のときは <kbd>Ctrl</kbd>+<kbd>Space</kbd>、または右上の <kbd>↗</kbd> ボタンをクリック！）。',
+          '<strong>Step 3：</strong><kbd>↑</kbd><kbd>↓</kbd> で項目を動かすと右側のプレビューカードがリアルタイムに切り替わります。もう一度 <kbd>Space</kbd> で閉じます。'
+        ],
+        tip: '※ 重要：「Alt を押しっぱなしで Space」は Windows のシステムメニュー（Alt+Space）になるため、必ず Alt+V を離してから Space を押してください！',
+        hint: 'このデモ欄をクリックして実際にキーボードの Space キーを押すか、↗ ボタンを押してください',
+        mount(root, done) {
+          const rows = [
+            { title: '長文メールの下書き...', full: '山田様\n\nいつも大変お世話になっております。\n先日の打ち合わせでお話した Liquid Glass デザイン案の最終版をお送りいたします。\nご確認のほどよろしくお願いいたします。' },
+            { title: 'PNG 1280 × 800（Q4 指標グラフ）', full: '[画像 1280×800 px]\n\nOCR 認識テキスト:\n月間アクティブユーザー 48,216 (+24.8%)\n2026年 7月 – 12月' }
+          ];
+          let idx = 0, open = false;
+          root.innerHTML = `
+            <div id="p06-wrap" tabindex="0" style="outline:none;display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+              <div class="mini-window">
+                <div class="row-flex" style="justify-content:space-between;margin-bottom:8px;">
+                  <span style="font-size:12px;color:var(--muted);">🔍 検索欄（空）</span>
+                  <button class="btn primary" id="p06-toggle">↗ Space で拡大プレビュー</button>
+                </div>
+                <div id="p06-list"></div>
+              </div>
+              <div class="mini-window" id="p06-prev" style="display:none;background:rgba(255,255,255,0.96);">
+                <div style="font-size:11px;font-weight:700;color:var(--accent);margin-bottom:6px;">独立フロストプレビュー</div>
+                <div id="p06-body" style="font-size:12.5px;white-space:pre-wrap;"></div>
+              </div>
+            </div>`;
+          const render = () => {
+            root.querySelector('#p06-list').innerHTML = rows.map((r, i) =>
+              `<div class="item-line ${i===idx?'sel':''}" data-i="${i}"><span>${r.title}</span></div>`).join('');
+            root.querySelectorAll('[data-i]').forEach(el => el.onclick = () => { idx = Number(el.dataset.i); render(); });
+            const prev = root.querySelector('#p06-prev');
+            prev.style.display = open ? 'block' : 'none';
+            root.querySelector('#p06-body').textContent = rows[idx].full;
+          };
+          const toggle = () => { open = !open; render(); done(); toast(open ? 'Space で拡大プレビューを開きました！' : '拡大プレビューを閉じました'); };
+          root.querySelector('#p06-toggle').onclick = toggle;
+          root.querySelector('#p06-wrap').addEventListener('keydown', e => {
+            if (e.code === 'Space') { e.preventDefault(); toggle(); }
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); idx = (idx + 1) % rows.length; render(); }
+          });
+          render();
+        }
+      },
+      {
+        id: '07', cat: 'A. 履歴管理・呼び出し', title: 'ピン留め（固定＆自動削除除外）',
+        desc: 'よく使う項目に星ピンを付けて上部へ固定し、保存期間や上限件数の自動整理から永久に保護します。',
+        steps: [
+          'パネルで項目を選び、<kbd>Alt</kbd>+<kbd>P</kbd>（検索欄外なら <kbd>P</kbd> 単独）を押します。',
+          '上部フィルタ帯の <strong>ピンアイコン（📌）</strong> を押すと、ピン留め項目だけ一覧できます。'
+        ],
+        hint: '項目を選んで「Alt+P でピン切替」を押すと先頭へ固定されます',
+        mount(root, done) {
+          const rows = [
+            { id: 1, t: '〒150-0041 東京都渋谷区神南 1-2-3', pin: false },
+            { id: 2, t: 'Zoom 固定ミーティング URL', pin: false },
+            { id: 3, t: '今さっきコピーした一時メモ', pin: false }
+          ];
+          let sel = 1;
+          root.innerHTML = `
+            <div class="row-flex" style="margin-bottom:10px;">
+              <button class="btn primary" id="p07-pin">Alt+P ピン留め切替</button>
+            </div>
+            <div class="mini-window" id="p07-list"></div>`;
+          const render = () => {
+            const sorted = [...rows].sort((a, b) => Number(b.pin) - Number(a.pin));
+            root.querySelector('#p07-list').innerHTML = sorted.map(r =>
+              `<div class="item-line ${r.id===sel?'sel':''}" data-id="${r.id}"><span>${r.t}</span><span class="meta">${r.pin?'<span style="color:#f59e0b;font-weight:700;">★ ピン固定</span>':''}</span></div>`).join('');
+            root.querySelectorAll('[data-id]').forEach(el => el.onclick = () => { sel = Number(el.dataset.id); render(); });
+          };
+          root.querySelector('#p07-pin').onclick = () => {
+            const r = rows.find(x => x.id === sel);
+            r.pin = !r.pin; render(); done(); toast(r.pin ? 'ピン留めして先頭固定しました' : 'ピン留めを解除しました');
+          };
+          render();
+        }
+      },
+      {
+        id: '08', cat: 'A. 履歴管理・呼び出し', title: '画面共有用「一時履歴モード」',
+        desc: 'ON にすると普段の履歴・ピンを完全に隠して一時セッションだけでコピペでき、OFF にすると一時履歴を即破棄して元に戻ります。',
+        steps: [
+          '画面共有の前に、パネル右上の <kbd>⋯</kbd> → <strong>一時履歴モード</strong>（またはトレイ右クリック → 一時履歴モード）を ON にします。',
+          '画面共有が終わったら同じ操作で OFF にすると、一時履歴と一時画像が破棄され元の履歴が復帰します（通常終了・解除時に自動削除）。'
+        ],
+        tip: '一時履歴モード中のコピーは暗号化 DB（history.db）へ一切書き込まれません。',
+        hint: '「一時履歴モード ON/OFF」を切り替えて通常履歴が隠れることを確認してください',
+        mount(root, done) {
+          let temp = false;
+          const normal = ['★ 社内パスワードではないが極秘の議事録メモ', '顧客リストの抜粋', 'プライベートな連絡先'];
+          const ephem = ['デモ中にコピーした公開URL: https://example.com'];
+          root.innerHTML = `
+            <div class="row-flex" style="margin-bottom:10px;">
+              <button class="btn amber" id="p08-toggle">一時履歴モードを ON にする</button>
+              <span id="p08-badge" style="font-size:12px;color:var(--sub);">通常モード</span>
+            </div>
+            <div class="mini-window" id="p08-list"></div>`;
+          const render = () => {
+            root.querySelector('#p08-toggle').textContent = temp ? '一時履歴モードを OFF（一時履歴を破棄して復帰）' : '一時履歴モードを ON にする';
+            root.querySelector('#p08-badge').textContent = temp ? '🛡 一時履歴モード中（通常履歴＆ピンを完全非表示）' : '通常モード';
+            root.querySelector('#p08-list').innerHTML = (temp ? ephem : normal).map(t => `<div class="item-line"><span>${t}</span></div>`).join('');
+          };
+          root.querySelector('#p08-toggle').onclick = () => { temp = !temp; render(); done(); toast(temp ? '通常履歴を完全に隠しました' : '一時履歴を破棄して元の履歴へ復帰しました'); };
+          render();
+        }
+      },
+
+      // B. 検索・絞り込み
+      {
+        id: '09', cat: 'B. 検索・絞り込み', title: '全文検索（テキスト＋画像内 OCR テキスト）',
+        desc: 'SQLite FTS5 trigram 検索により、10 万件履歴でも日本語・英語・画像内の文字（OCR）を瞬時に部分一致検索します。',
+        steps: [
+          '<kbd>Alt</kbd>+<kbd>V</kbd> をポンと押してパネルを開きます（検索欄に自動フォーカスされます）。',
+          'そのまま探したい語句（日本語・英数字・画像内に写っている文字）を入力します。',
+          '<kbd>Enter</kbd> でヒットした先頭項目をそのまま即貼り付けできます。'
+        ],
+        hint: '下の検索欄に「請求書」や「48216」や「wpf」と入力してみてください',
+        mount(root, done) {
+          const rows = [
+            { title: 'PNG 請求書スクショ（画像内OCR: 請求書番号 INV-48216）', hay: '請求書 inv-48216 png 画像' },
+            { title: 'dotnet/wpf — Windows Presentation Foundation', hay: 'dotnet wpf windows presentation foundation' },
+            { title: '明日の会議アジェンダ送付のお願い', hay: '明日 会議 アジェンダ 送付' }
+          ];
+          root.innerHTML = `
+            <input id="p09-q" class="input" placeholder="例: 48216 / 請求書 / wpf" style="margin-bottom:10px;" />
+            <div class="mini-window" id="p09-list"></div>`;
+          const render = () => {
+            const q = root.querySelector('#p09-q').value.trim().toLowerCase();
+            const hits = rows.filter(r => !q || r.hay.includes(q));
+            root.querySelector('#p09-list').innerHTML = hits.length
+              ? hits.map(r => `<div class="item-line"><span>${r.title}</span></div>`).join('')
+              : `<div style="padding:12px;color:var(--muted);font-size:12.5px;">一致なし</div>`;
+            if (q) done();
+          };
+          root.querySelector('#p09-q').oninput = render;
+          render();
+        }
+      },
+      {
+        id: '10', cat: 'B. 検索・絞り込み', title: '種類別キーボード絞り込み',
+        desc: 'マウスを使わず、キーボードの連続入力だけで「画像だけ」「URLだけ」「色だけ」「ファイルだけ」を瞬間抽出できます。',
+        steps: [
+          'パネル内で <kbd>Alt</kbd>+<kbd>T</kbd>（または <kbd>Ctrl</kbd>+<kbd>T</kbd>）を押して種類コード待機に入ります。',
+          '続けて <kbd>I</kbd>（画像）/ <kbd>U</kbd>（URL）/ <kbd>C</kbd>（色）/ <kbd>F</kbd>（ファイル）/ <kbd>T</kbd>（テキスト）/ <kbd>A</kbd>（すべて）を押します。'
+        ],
+        hint: '下のキーボタン（I / U / C / F / A）を押して絞り込みを試してください',
+        mount(root, done) {
+          const rows = [
+            { k: 'I', label: '画像', t: 'PNG 1280×800 グラフ.png' },
+            { k: 'U', label: 'URL', t: 'https://github.com/dotnet/wpf' },
+            { k: 'C', label: '色', t: '#38BDF8' },
+            { k: 'F', label: 'ファイル', t: 'proposal_2026.pdf' }
+          ];
+          let f = 'A';
+          root.innerHTML = `
+            <div class="row-flex" style="margin-bottom:10px;">
+              <span style="font-size:12px;color:var(--sub);">Alt+T のあとに押すキー:</span>
+              <button class="btn active" data-k="A">A すべて</button>
+              <button class="btn" data-k="I">I 画像</button>
+              <button class="btn" data-k="U">U URL</button>
+              <button class="btn" data-k="C">C 色</button>
+              <button class="btn" data-k="F">F ファイル</button>
+            </div>
+            <div class="mini-window" id="p10-list"></div>`;
+          const render = () => {
+            root.querySelectorAll('[data-k]').forEach(b => b.classList.toggle('active', b.dataset.k === f));
+            root.querySelector('#p10-list').innerHTML = rows.filter(r => f === 'A' || r.k === f)
+              .map(r => `<div class="item-line"><span class="num-pill">${r.label}</span><span>${r.t}</span></div>`).join('');
+          };
+          root.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { f = b.dataset.k; render(); done(); });
+          render();
+        }
+      },
+      {
+        id: '11', cat: 'B. 検索・絞り込み', title: '文字数スライダー絞り込み',
+        desc: '最小・最大文字数スライダーで「短いIDや単語だけ」「長いメール本文だけ」を即座に抽出できます。',
+        steps: [
+          'パネルの検索欄右端にある <strong>フィルターアイコン（🎚）</strong> をクリック（または <kbd>Alt</kbd>+<kbd>T</kbd>）して絞り込みドロワーを開きます。',
+          '<strong>文字数スライダー</strong>を左右に動かして対象の長さを絞り込みます。'
+        ],
+        hint: '下の最小文字数スライダーを右へ動かしてみてください',
+        mount(root, done) {
+          const rows = [
+            { t: '#38BDF8', len: 7 },
+            { t: 'pnpm build', len: 10 },
+            { t: '明日のデザインレビューは 14:00 開始です。資料をご確認ください。', len: 31 },
+            { t: 'お世話になっております。先日の打ち合わせにてご依頼いただいた要件定義書および画面設計ドラフトを共有いたします。ご確認のほどよろしくお願いいたします。', len: 71 }
+          ];
+          root.innerHTML = `
+            <div class="row-flex" style="margin-bottom:10px;">
+              <span style="font-size:12.5px;">最小文字数: <strong id="p11-v">0</strong> 文字以上</span>
+              <input id="p11-s" type="range" min="0" max="70" value="0" style="flex:1;" />
+            </div>
+            <div class="mini-window" id="p11-list"></div>`;
+          const render = () => {
+            const v = Number(root.querySelector('#p11-s').value);
+            root.querySelector('#p11-v').textContent = v;
+            root.querySelector('#p11-list').innerHTML = rows.filter(r => r.len >= v)
+              .map(r => `<div class="item-line"><span>${r.t}</span><span class="meta">${r.len}文字</span></div>`).join('');
+            if (v > 0) done();
+          };
+          root.querySelector('#p11-s').oninput = render;
+          render();
+        }
+      },
+
+      // C. インプレース編集・画像・OCR・スポイト・色・URL・ファイル
+      {
+        id: '12', cat: 'C. その場編集・画像・OCR・色', title: 'Ctrl+C 2回連打で即編集',
+        desc: 'テキストや画像を選択して Ctrl+C を素早く 2 回押すと、メモ帳や画像アプリを開かずにその場で編集モーダルが即起動します。',
+        steps: [
+          'テキストまたは画像を選択して、<kbd>Ctrl</kbd>+<kbd>C</kbd> を <strong>450ms 以内に 2 回</strong>素早く押します。',
+          '自動で CursorClip のテキスト編集／画像編集モーダルが開きます。',
+          '修正して <kbd>Ctrl</kbd>+<kbd>Enter</kbd> でそのまま確定＆貼り付けできます。'
+        ],
+        tip: '連打判定時間（既定 450ms）や ON/OFF は設定画面の「一般」タブで調整できます。',
+        hint: '下のボタンを 0.5 秒以内に 2 回素早くクリックしてみてください',
+        mount(root, done) {
+          let last = 0;
+          root.innerHTML = `
+            <div class="row-flex" style="margin-bottom:12px;">
+              <button class="btn primary" id="p12-btn">Ctrl+C を押す</button>
+              <span id="p12-st" style="font-size:13px;color:var(--sub);">待機中（素早く 2 回クリック！）</span>
+            </div>
+            <div class="out-box" id="p12-box">2 回連打を検知すると、ここに即編集モーダルが開いた状態が表示されます</div>`;
+          root.querySelector('#p12-btn').onclick = () => {
+            const now = Date.now();
+            if (now - last <= 550) {
+              root.querySelector('#p12-st').textContent = '✅ 2回連打を検知！';
+              root.querySelector('#p12-box').textContent = '【即編集モーダル起動】\nコピーした直後の文章／画像をそのまま修正して Ctrl+Enter で貼り付けできます！';
+              last = 0; done(); toast('Ctrl+C 2回連打を検知しました！');
+            } else {
+              last = now;
+              root.querySelector('#p12-st').textContent = '1回目検知... すぐ 2 回目を押して！';
+            }
+          };
+        }
+      },
+      {
+        id: '13', cat: 'C. その場編集・画像・OCR・色', title: 'テキストその場編集 (E)',
+        desc: '貼り付ける前に余分な空白・空行・改行を削ったり追記・大文字/小文字変換をしてそのまま貼り付けられます。',
+        steps: [
+          'パネルでテキスト項目を選び、<kbd>Alt</kbd>+<kbd>E</kbd>（検索欄外なら <kbd>E</kbd> 単独）を押します。',
+          '文字を修正したり、整形ボタン（前後トリム・空行削除・1行化など）を押します。',
+          '<kbd>Ctrl</kbd>+<kbd>Enter</kbd> で編集後の文章をそのまま貼り付けます。'
+        ],
+        hint: '整形ボタンを押して文字が整うのを試してみてください',
+        mount(root, done) {
+          root.innerHTML = `
+            <textarea id="p13-tx" class="input" rows="4" style="font-family:var(--font-mono);margin-bottom:10px;">   お世話になっております。
+
+   余分な空白や空行のあるテキスト   </textarea>
+            <div class="row-flex">
+              <button class="btn" data-op="trim">前後トリム</button>
+              <button class="btn" data-op="blank">空行削除</button>
+              <button class="btn" data-op="one">1行化</button>
+              <button class="btn primary" id="p13-ok">貼り付け (Ctrl+Enter)</button>
+            </div>`;
+          const tx = root.querySelector('#p13-tx');
+          root.querySelectorAll('[data-op]').forEach(b => b.onclick = () => {
+            const op = b.dataset.op;
+            tx.value = op === 'trim' ? tx.value.trim() : op === 'blank' ? tx.value.split(/\r?\n/).filter(l => l.trim()).join('\n') : tx.value.replace(/\s+/g, ' ').trim();
+            done(); toast(`整形適用: ${b.textContent}`);
+          });
+          root.querySelector('#p13-ok').onclick = () => { done(); toast('編集済みテキストを貼り付けました'); };
+        }
+      },
+      {
+        id: '14', cat: 'C. その場編集・画像・OCR・色', title: '画像その場アノテーション (E)',
+        desc: 'スクショにフリーハンドのペン・矢印・テキスト・ハイライト・モザイク・ぼかし・切り抜きを加えて、そのままコピー／貼り付けできます。',
+        steps: [
+          'パネルで画像項目を選び、<kbd>Alt</kbd>+<kbd>E</kbd>（検索欄外なら <kbd>E</kbd> 単独）を押します。',
+          '上部ツールバーから <strong>ペン・矢印・テキスト・ハイライト・モザイク・ぼかし・切り抜き</strong> を選んで画像上をドラッグします。',
+          '<kbd>Ctrl</kbd>+<kbd>Enter</kbd> で加工済み画像を即貼り付けできます。'
+        ],
+        hint: 'ツールを選んで下の画像上をドラッグ（テキストはクリック）してみてください',
+        mount(root, done) {
+          root.innerHTML = `
+            <div class="row-flex" style="margin-bottom:8px;">
+              <button class="btn active" data-t="pen">✎ ペン</button>
+              <button class="btn" data-t="arrow">↗ 矢印</button>
+              <button class="btn" data-t="highlight">🖍 ハイライト</button>
+              <button class="btn" data-t="mosaic">▦ モザイク</button>
+              <button class="btn" data-t="blur">◌ ぼかし</button>
+              <button class="btn" data-t="text">T テキスト</button>
+              <button class="btn" data-t="crop">✂ 切り抜き</button>
+              <button class="btn" id="p14-clr">リセット</button>
+            </div>
+            <div class="canvas-box"><canvas id="p14-cv" width="520" height="220"></canvas></div>`;
+          const cv = root.querySelector('#p14-cv'), ctx = cv.getContext('2d');
+          let tool = 'pen', marks = [], start = null, penPts = [];
+          const draw = (live) => {
+            ctx.fillStyle = '#0f172a'; ctx.fillRect(0,0,520,220);
+            ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.roundRect(16,16,488,188,12); ctx.fill();
+            ctx.fillStyle = '#f8fafc'; ctx.font = '700 17px Segoe UI'; ctx.fillText('月間アクティブユーザー 48,216 (+24.8%)', 32, 48);
+            [50,82,66,112,94,126].forEach((h,i) => { ctx.fillStyle = i===5?'#38bdf8':'#34d399'; ctx.beginPath(); ctx.roundRect(44+i*74,190-h,44,h,6); ctx.fill(); });
+            (live ? [...marks, live] : marks).forEach(m => {
+              const x = Math.min(m.x1,m.x2), y = Math.min(m.y1,m.y2), w = Math.abs(m.x2-m.x1), h = Math.abs(m.y2-m.y1);
+              if (m.tool === 'pen' && m.pts && m.pts.length) {
+                ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+                ctx.beginPath(); ctx.moveTo(m.pts[0].x, m.pts[0].y);
+                for (let i = 1; i < m.pts.length; i++) ctx.lineTo(m.pts[i].x, m.pts[i].y);
+                ctx.stroke();
+              } else if (m.tool === 'arrow') {
+                ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(m.x1,m.y1); ctx.lineTo(m.x2,m.y2); ctx.stroke();
+                const a = Math.atan2(m.y2-m.y1,m.x2-m.x1); ctx.fillStyle='#ef4444'; ctx.beginPath(); ctx.moveTo(m.x2,m.y2);
+                ctx.lineTo(m.x2-14*Math.cos(a-.45),m.y2-14*Math.sin(a-.45)); ctx.lineTo(m.x2-14*Math.cos(a+.45),m.y2-14*Math.sin(a+.45)); ctx.fill();
+              } else if (m.tool === 'highlight') { ctx.fillStyle='rgba(250,204,21,0.42)'; ctx.fillRect(x,y,w,h); }
+              else if (m.tool === 'mosaic' && w>4 && h>4) { for(let py=y;py<y+h;py+=10) for(let px=x;px<x+w;px+=10){ const d=ctx.getImageData(px,py,1,1).data; ctx.fillStyle=`rgb(${d[0]},${d[1]},${d[2]})`; ctx.fillRect(px,py,10,10); } }
+              else if (m.tool === 'blur' && w>4 && h>4) { ctx.save(); ctx.filter='blur(6px)'; ctx.drawImage(cv,x,y,w,h,x,y,w,h); ctx.restore(); }
+              else if (m.tool === 'text') { ctx.font='700 18px Segoe UI'; ctx.strokeStyle='#0f172a'; ctx.lineWidth=4; ctx.strokeText('注目ポイント！',m.x1,m.y1); ctx.fillStyle='#facc15'; ctx.fillText('注目ポイント！',m.x1,m.y1); }
+              else if (m.tool === 'crop') { ctx.strokeStyle='#38bdf8'; ctx.setLineDash([6,4]); ctx.lineWidth=2; ctx.strokeRect(x,y,w,h); ctx.setLineDash([]); }
+            });
+          };
+          const pos = e => { const r = cv.getBoundingClientRect(); return { x:(e.clientX-r.left)*520/r.width, y:(e.clientY-r.top)*220/r.height }; };
+          root.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { root.querySelectorAll('[data-t]').forEach(x=>x.classList.remove('active')); b.classList.add('active'); tool = b.dataset.t; });
+          root.querySelector('#p14-clr').onclick = () => { marks = []; draw(); };
+          cv.onpointerdown = e => { const p = pos(e); if (tool === 'text') { marks.push({tool:'text',x1:p.x,y1:p.y,x2:p.x,y2:p.y}); draw(); done(); return; } start = p; penPts = [p]; cv.setPointerCapture(e.pointerId); };
+          cv.onpointermove = e => { if (!start) return; const p = pos(e); if (tool === 'pen') { penPts.push(p); draw({tool:'pen',x1:start.x,y1:start.y,x2:p.x,y2:p.y,pts:penPts}); } else { draw({tool,x1:start.x,y1:start.y,x2:p.x,y2:p.y}); } };
+          cv.onpointerup = e => { if (!start) return; const p = pos(e); marks.push(tool === 'pen' ? {tool:'pen',x1:start.x,y1:start.y,x2:p.x,y2:p.y,pts:[...penPts, p]} : {tool,x1:start.x,y1:start.y,x2:p.x,y2:p.y}); start = null; penPts = []; draw(); done(); };
+          draw();
+        }
+      },
+      {
+        id: '15', cat: 'C. その場編集・画像・OCR・色', title: '画像リサイズ',
+        desc: '画像編集画面の右側パネルから、倍率スライダーまたは幅・高さのピクセル指定（縦横比維持 ON/OFF）で瞬時に縮小できます。',
+        steps: [
+          '画像編集画面（画像項目で <kbd>Alt</kbd>+<kbd>E</kbd>）の右パネル <strong>サイズ</strong> 欄を使います。',
+          '<strong>拡大率スライダー（25%〜100%）</strong> または <strong>幅 / 高さ (px)</strong> を変更して <kbd>Ctrl</kbd>+<kbd>Enter</kbd> で貼り付けます。'
+        ],
+        hint: 'スライダーを動かして縦横比維持リサイズを確認してください',
+        mount(root, done) {
+          root.innerHTML = `
+            <div class="row-flex" style="margin-bottom:12px;">
+              <span style="font-size:13px;">元画像 1280 × 800 px → 倍率: <strong id="p15-pct">100%</strong></span>
+              <input id="p15-s" type="range" min="25" max="100" value="100" style="flex:1;" />
+            </div>
+            <div class="out-box" id="p15-out" style="font-family:var(--font-mono);">出力サイズ: 1280 × 800 px</div>`;
+          root.querySelector('#p15-s').oninput = e => {
+            const p = Number(e.target.value);
+            root.querySelector('#p15-pct').textContent = p + '%';
+            root.querySelector('#p15-out').textContent = `出力サイズ: ${Math.round(1280*p/100)} × ${Math.round(800*p/100)} px（縦横比 16:10 維持）`;
+            done();
+          };
+        }
+      },
+      {
+        id: '16', cat: 'C. その場編集・画像・OCR・色', title: '画像フォーマット変換＆品質圧縮',
+        desc: 'PNG / JPEG / WebP へその場で変換＆品質スライダーで圧縮し、リアルタイムにファイルサイズを確認しながらコピー・保存できます。',
+        steps: [
+          '画像編集画面（画像項目で <kbd>Alt</kbd>+<kbd>E</kbd>）の右パネル <strong>書き出し形式</strong> を PNG / JPEG / WebP から選びます。',
+          '<strong>品質スライダー</strong>を調整して容量を確認し、<strong>貼り付け</strong> または <strong>ファイルへ保存...</strong> を押します。'
+        ],
+        hint: '形式を PNG → WebP / JPEG に切り替えたり品質スライダーを動かしてください',
+        mount(root, done) {
+          const cv = document.createElement('canvas'); cv.width = 480; cv.height = 240;
+          const c = cv.getContext('2d'); const g = c.createLinearGradient(0,0,480,240); g.addColorStop(0,'#0ea5e9'); g.addColorStop(1,'#6366f1'); c.fillStyle=g; c.fillRect(0,0,480,240);
+          root.innerHTML = `
+            <div class="row-flex" style="margin-bottom:12px;">
+              <select id="p16-fmt" class="input" style="width:120px;"><option value="image/png">PNG</option><option value="image/jpeg">JPEG</option><option value="image/webp">WebP</option></select>
+              <span style="font-size:12.5px;">品質: <strong id="p16-qv">90</strong></span>
+              <input id="p16-q" type="range" min="15" max="100" value="90" style="flex:1;" />
+            </div>
+            <div class="out-box" id="p16-out" style="font-family:var(--font-mono);color:var(--accent);font-weight:700;"></div>`;
+          const calc = (mark) => {
+            const fmt = root.querySelector('#p16-fmt').value, q = Number(root.querySelector('#p16-q').value);
+            root.querySelector('#p16-qv').textContent = q;
+            const url = cv.toDataURL(fmt, q / 100);
+            const kb = ((url.length - url.indexOf(',') - 1) * 0.75 / 1024).toFixed(1);
+            root.querySelector('#p16-out').textContent = `変換結果: ${fmt.replace('image/','').toUpperCase()}（品質 ${q}） → 約 ${kb} KB`;
+            if (mark) done();
+          };
+          root.querySelector('#p16-fmt').onchange = () => calc(true);
+          root.querySelector('#p16-q').oninput = () => calc(true);
+          calc(false);
+        }
+      },
+      {
+        id: '17', cat: 'C. その場編集・画像・OCR・色', title: '画面キャプチャ OCR (S)',
+        desc: '画面上の任意の領域をドラッグ撮影し、オフライン文字認識（Windows 標準 / 高精度 PP-OCRv6 ONNX 切替可）で即コピーします。',
+        steps: [
+          '<strong>方法 1（キーボード）：</strong><kbd>Alt</kbd>+<kbd>V</kbd> をポンと押して開く → <kbd>Alt</kbd>+<kbd>S</kbd>（検索欄外なら <kbd>S</kbd> 単独）。',
+          '<strong>方法 2（メニュー）：</strong>パネル右上 <kbd>⋯</kbd> → <strong>画面 OCR</strong>、またはトレイ右クリック → <strong>画面キャプチャ OCR</strong>。',
+          '画面全体が静止するので、文字を抜き出したい範囲を<strong>ドラッグして囲む</strong>だけで即 OCR 認識されます（<kbd>Esc</kbd> でキャンセル）。設定 → プライバシーから <strong>PP-OCRv6 ONNX</strong> にも切り替えられます。'
+        ],
+        hint: '下の画像内の文字をドラッグで囲んで OCR 抽出を試してください',
+        mount(root, done) {
+          const blocks = [
+            { x: 24, y: 24, w: 250, h: 32, text: '請求書番号: INV-2026-1215' },
+            { x: 24, y: 74, w: 270, h: 32, text: '合計金額: ¥128,000（税込）' },
+            { x: 24, y: 124, w: 340, h: 32, text: 'お振込期限: 2026年12月31日' }
+          ];
+          root.innerHTML = `
+            <div class="canvas-box" style="margin-bottom:10px;"><canvas id="p17-cv" width="480" height="185"></canvas></div>
+            <div class="out-box" id="p17-out">上の画像上をドラッグして文字を囲んでください</div>`;
+          const cv = root.querySelector('#p17-cv'), ctx = cv.getContext('2d');
+          const draw = sel => {
+            ctx.fillStyle='#0f172a'; ctx.fillRect(0,0,480,185);
+            ctx.fillStyle='#1e293b'; ctx.beginPath(); ctx.roundRect(14,12,452,161,12); ctx.fill();
+            ctx.fillStyle='#f8fafc'; ctx.font='600 16px Segoe UI';
+            blocks.forEach(b => ctx.fillText(b.text, b.x, b.y + 22));
+            if (sel) { ctx.fillStyle='rgba(10,132,255,0.24)'; ctx.fillRect(sel.x,sel.y,sel.w,sel.h); ctx.strokeStyle='#38bdf8'; ctx.lineWidth=2; ctx.strokeRect(sel.x,sel.y,sel.w,sel.h); }
+          };
+          let st = null, rect = null;
+          const pos = e => { const r = cv.getBoundingClientRect(); return { x:(e.clientX-r.left)*480/r.width, y:(e.clientY-r.top)*185/r.height }; };
+          cv.onpointerdown = e => { st = pos(e); cv.setPointerCapture(e.pointerId); };
+          cv.onpointermove = e => { if (!st) return; const p = pos(e); rect = { x:Math.min(st.x,p.x), y:Math.min(st.y,p.y), w:Math.abs(p.x-st.x), h:Math.abs(p.y-st.y) }; draw(rect); };
+          cv.onpointerup = () => {
+            if (!st || !rect) return;
+            const hits = blocks.filter(b => !(b.x+b.w<rect.x || b.x>rect.x+rect.w || b.y+b.h<rect.y || b.y>rect.y+rect.h));
+            root.querySelector('#p17-out').textContent = hits.length ? hits.map(h=>h.text).join('\n') : '文字のある範囲を囲んでください';
+            if (hits.length) { done(); toast('OCR 認識してコピーしました！'); }
+            st = null;
+          };
+          draw(null);
+        }
+      },
+      {
+        id: '18', cat: 'C. その場編集・画像・OCR・色', title: '画面スポイト (C)',
+        desc: '11×11 ピクセル拡大鏡ルーペで画面上の好きな色を取得し、履歴へコピー＆カラー編集へそのまま渡せます。',
+        steps: [
+          '<strong>方法 1（キーボード）：</strong><kbd>Alt</kbd>+<kbd>V</kbd> をポンと押して開く → <kbd>Alt</kbd>+<kbd>C</kbd>（検索欄外なら <kbd>C</kbd> 単独）。',
+          '<strong>方法 2（メニュー）：</strong>パネル右上 <kbd>⋯</kbd> → <strong>スポイト</strong>、またはトレイ右クリック → <strong>画面スポイト</strong>。',
+          '拡大鏡カーソルで狙った色を<strong>左クリック</strong>すると採色完了！（<kbd>Esc</kbd> または右クリックでキャンセル）。'
+        ],
+        tip: 'パネルから起動した場合は採色後に自動でカラー編集画面（#19）が開き、OKLCH 等へすぐ変換できます。',
+        hint: '下のカラー見本上にカーソルを乗せて、拡大鏡ルーペを見ながらクリックしてみてください',
+        mount(root, done) {
+          root.innerHTML = `
+            <div class="canvas-box" id="p18-stage" style="margin-bottom:10px;">
+              <canvas id="p18-cv" width="480" height="175"></canvas>
+              <div class="loupe" id="p18-loupe"><canvas id="p18-z" width="11" height="11"></canvas><div id="p18-hex" style="font-family:var(--font-mono);font-size:11px;font-weight:700;text-align:center;margin-top:4px;">#38BDF8</div></div>
+            </div>
+            <div class="out-box" id="p18-out">採色したカラーコードがここに表示されます</div>`;
+          const cv = root.querySelector('#p18-cv'), ctx = cv.getContext('2d', { willReadFrequently: true });
+          const zc = root.querySelector('#p18-z').getContext('2d'), loupe = root.querySelector('#p18-loupe');
+          ctx.fillStyle='#0f172a'; ctx.fillRect(0,0,480,175);
+          ['#38BDF8','#34D399','#F59E0B','#F43F5E','#A78BFA','#FB923C','#EC4899'].forEach((c,i)=>{ ctx.fillStyle=c; ctx.beginPath(); ctx.roundRect(22+i*63,24,50,60,12); ctx.fill(); });
+          const lg = ctx.createLinearGradient(22,110,458,110); lg.addColorStop(0,'#06b6d4'); lg.addColorStop(.5,'#6366f1'); lg.addColorStop(1,'#ec4899');
+          ctx.fillStyle=lg; ctx.beginPath(); ctx.roundRect(22,106,436,42,10); ctx.fill();
+          const sample = e => {
+            const r = cv.getBoundingClientRect();
+            const x = Math.max(0,Math.min(479,Math.floor((e.clientX-r.left)*480/r.width)));
+            const y = Math.max(0,Math.min(174,Math.floor((e.clientY-r.top)*175/r.height)));
+            const px = ctx.getImageData(x,y,1,1).data;
+            const hex = '#' + [px[0],px[1],px[2]].map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
+            zc.imageSmoothingEnabled = false; zc.clearRect(0,0,11,11); zc.drawImage(cv,x-5,y-5,11,11,0,0,11,11); zc.strokeStyle='#fff'; zc.strokeRect(5,5,1,1);
+            root.querySelector('#p18-hex').textContent = hex;
+            loupe.style.display = 'block';
+            loupe.style.left = Math.min(r.width-124, Math.max(6, e.clientX-r.left+14)) + 'px';
+            loupe.style.top = Math.min(r.height-138, Math.max(6, e.clientY-r.top-60)) + 'px';
+            return { hex, r: px[0], g: px[1], b: px[2] };
+          };
+          root.querySelector('#p18-stage').onpointermove = sample;
+          root.querySelector('#p18-stage').onpointerleave = () => loupe.style.display = 'none';
+          root.querySelector('#p18-stage').onclick = e => {
+            const c = sample(e);
+            root.querySelector('#p18-out').innerHTML = `<span style="display:inline-block;width:14px;height:14px;border-radius:999px;background:${c.hex};vertical-align:-2px;margin-right:8px;"></span>採色完了: <strong>${c.hex}</strong>  /  rgb(${c.r}, ${c.g}, ${c.b})`;
+            done(); toast(`スポイト採色: ${c.hex}`);
+          };
+        }
+      },
+      {
+        id: '19', cat: 'C. その場編集・画像・OCR・色', title: 'カラーコード調整＆形式変換 (E)',
+        desc: '2D カラーパレットと Hue バーで微調整し、HEX / RGB / HSL / OKLCH の 4 形式をワンクリックでコピー・貼り付けできます。',
+        steps: [
+          '履歴のカラーコード項目を選び、<kbd>Alt</kbd>+<kbd>E</kbd>（検索欄外なら <kbd>E</kbd> 単独）を押します（スポイト #18 後にも自動起動）。',
+          '2D パレットやスライダーで色を微調整し、使いたい形式（HEX / RGB / HSL / OKLCH）の <strong>コピー</strong> / <strong>貼り付け</strong> を押します。'
+        ],
+        hint: '下のパレットと虹色バーを動かして 4 形式へのリアルタイム変換を試してください',
+        mount(root, done) {
+          let H = 198, S = 0.77, V = 0.97;
+          root.innerHTML = `
+            <div class="sv-box" id="p19-sv"><div class="sv-dot" id="p19-dot"></div></div>
+            <input type="range" min="0" max="359" value="198" id="p19-h" class="hue-bar" />
+            <div id="p19-fmts"></div>`;
+          const hsv2rgb = (h,s,v) => { const c=v*s, x=c*(1-Math.abs((h/60)%2-1)), m=v-c; const [r,g,b]=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x]; return [Math.round((r+m)*255),Math.round((g+m)*255),Math.round((b+m)*255)]; };
+          const rgb2oklch = (r,g,b) => {
+            const lin=u=>{u/=255;return u<=.04045?u/12.92:((u+.055)/1.055)**2.4};
+            const rl=lin(r),gl=lin(g),bl=lin(b);
+            const l=Math.cbrt(.4122214708*rl+.5363325363*gl+.0514459929*bl), m=Math.cbrt(.2119034982*rl+.6806995451*gl+.1073969566*bl), s=Math.cbrt(.0883024619*rl+.2817188376*gl+.6299787005*bl);
+            const L=.2104542553*l+.793617785*m-.0040720468*s, a=1.9779984951*l-2.428592205*m+.4505937099*s, bv=.0259040371*l+.7827717662*m-.808675766*s;
+            let hh=Math.atan2(bv,a)*180/Math.PI; if(hh<0) hh+=360;
+            return [L*100, Math.hypot(a,bv), hh];
+          };
+          const render = (mark) => {
+            const [r,g,b] = hsv2rgb(H,S,V);
+            const hex = '#' + [r,g,b].map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();
+            const [oL,oC,oH] = rgb2oklch(r,g,b);
+            const max=Math.max(r,g,b)/255, min=Math.min(r,g,b)/255, l=(max+min)/2, d=max-min, hs=d?d/(1-Math.abs(2*l-1))*100:0;
+            root.querySelector('#p19-sv').style.background = `linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,hsl(${H},100%,50%))`;
+            const dot = root.querySelector('#p19-dot'); dot.style.left=S*100+'%'; dot.style.top=(1-V)*100+'%'; dot.style.background=hex;
+            const list = [['HEX',hex],['RGB',`rgb(${r}, ${g}, ${b})`],['HSL',`hsl(${Math.round(H)}, ${hs.toFixed(1)}%, ${(l*100).toFixed(1)}%)`],['OKLCH',`oklch(${oL.toFixed(2)}% ${oC.toFixed(4)} ${oH.toFixed(2)})`]];
+            root.querySelector('#p19-fmts').innerHTML = list.map(([k,v]) =>
+              `<div class="item-line" style="background:#fff;border:1px solid var(--border);margin-bottom:6px;font-family:var(--font-mono);font-size:12px;">
+                <strong style="width:52px;color:var(--sub);">${k}</strong><span style="flex:1;">${v}</span>
+                <button class="btn" data-cp="${v}">コピー</button>
+              </div>`).join('');
+            root.querySelectorAll('[data-cp]').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.cp); } catch {} done(); toast('コピー: ' + b.dataset.cp); });
+            if (mark) done();
+          };
+          let drag = false;
+          const upd = e => { const r = root.querySelector('#p19-sv').getBoundingClientRect(); S=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)); V=Math.max(0,Math.min(1,1-(e.clientY-r.top)/r.height)); render(true); };
+          root.querySelector('#p19-sv').onpointerdown = e => { drag = true; e.currentTarget.setPointerCapture(e.pointerId); upd(e); };
+          root.querySelector('#p19-sv').onpointermove = e => { if (drag) upd(e); };
+          root.querySelector('#p19-sv').onpointerup = () => drag = false;
+          root.querySelector('#p19-h').oninput = e => { H = Number(e.target.value); render(true); };
+          render(false);
+        }
+      },
+      {
+        id: '20', cat: 'C. その場編集・画像・OCR・色', title: 'URL プレビューカード＆即ブラウザ起動 (R)',
+        desc: 'URL をコピーするとバックグラウンドでページタイトル・OGP 説明文・ファビコンを取得し、R キーで即ブラウザを開けます。',
+        steps: [
+          'URL 項目を履歴で選択します（<kbd>Space</kbd> プレビューで OGP 説明文も確認できます）。',
+          '<kbd>Alt</kbd>+<kbd>R</kbd>（検索欄外なら <kbd>R</kbd> 単独）で既定ブラウザを開きます。'
+        ],
+        tip: 'localhost やプライベート IP へのアクセスは安全のため自動ブロックされます。',
+        hint: '下の URL カードの「ブラウザで開く (R)」を押してみてください',
+        mount(root, done) {
+          root.innerHTML = `
+            <div class="mini-window" style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+              <div>
+                <div style="font-weight:700;font-size:14px;">dotnet/wpf — Windows Presentation Foundation</div>
+                <div style="font-size:12.5px;color:var(--sub);margin:3px 0;">WPF is a .NET UI framework for building high-speed Windows desktop apps.</div>
+                <div style="font-size:12px;color:var(--accent);font-family:var(--font-mono);">https://github.com/dotnet/wpf</div>
+              </div>
+              <button class="btn primary" id="p20-open">ブラウザで開く (R)</button>
+            </div>`;
+          root.querySelector('#p20-open').onclick = () => { done(); toast('既定ブラウザで URL を開く動作を確認しました'); };
+        }
+      },
+      {
+        id: '21', cat: 'C. その場編集・画像・OCR・色', title: '最近のファイル即貼り付け & D&D',
+        desc: 'Downloads や Desktop 等の監視フォルダから最新ファイルを一覧表示し、エクスプローラーを開かず即貼り付け・他アプリへ D&D できます。',
+        steps: [
+          'パネル上部バーの <strong>フォルダアイコン</strong>（または <kbd>Ctrl</kbd>+<kbd>3</kbd>）で「最近のファイル」へ切り替えます。',
+          'クリック／<kbd>Enter</kbd> でファイル貼り付け、<strong>そのまま他アプリへドラッグ＆ドロップ</strong>もできます。'
+        ],
+        hint: '左のファイルを右の枠へドラッグ＆ドロップ（またはクリック）してください',
+        mount(root, done) {
+          root.innerHTML = `
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+              <div class="mini-window">
+                <div class="item-line" draggable="true" data-f="proposal_2026.pdf"><span>📄 proposal_2026.pdf</span><span class="meta">2分</span></div>
+                <div class="item-line" draggable="true" data-f="mockup_final.png"><span>🖼 mockup_final.png</span><span class="meta">8分</span></div>
+              </div>
+              <div id="p21-dz" style="border:1.5px dashed rgba(10,132,255,0.45);border-radius:16px;background:rgba(10,132,255,0.05);display:grid;place-items:center;padding:16px;text-align:center;font-size:12.5px;color:#0369a1;">
+                ここへファイルをドロップ<br/>（ブラウザ・Slack 等の代わり）
+              </div>
+            </div>`;
+          const dz = root.querySelector('#p21-dz');
+          root.querySelectorAll('[data-f]').forEach(el => {
+            el.ondragstart = e => e.dataTransfer.setData('text/plain', el.dataset.f);
+            el.onclick = () => { dz.innerHTML = `<strong>貼付完了:</strong> ${el.dataset.f}`; done(); toast(`ファイルを貼り付けました: ${el.dataset.f}`); };
+          });
+          dz.ondragover = e => { e.preventDefault(); dz.style.background = 'rgba(10,132,255,0.14)'; };
+          dz.ondragleave = () => { dz.style.background = 'rgba(10,132,255,0.05)'; };
+          dz.ondrop = e => { e.preventDefault(); dz.style.background = 'rgba(10,132,255,0.05)'; const f = e.dataTransfer.getData('text/plain'); dz.innerHTML = `<strong style="color:var(--emerald);">D&D 成功！</strong><br/>${f}`; done(); toast(`ドラッグ＆ドロップ成功: ${f}`); };
+        }
+      },
+
+      // D. スニペット＆テンプレート
+      {
+        id: '22', cat: 'D. スニペット＆テンプレート', title: 'フォルダ分けスニペット（テキスト＆画像）',
+        desc: 'よく使う定型文・プロンプト・画像をフォルダ階層で整理し、パネル上部の色ドットピルから 1 クリックで呼び出せます。',
+        steps: [
+          'パネル上部の <strong>色ドット付きフォルダピル</strong>（例: <code>● ビジネス</code>）をクリック、または <kbd>Ctrl</kbd>+<kbd>2</kbd> で一覧表示します。',
+          '新規登録・フォルダ整理は右上 <kbd>⋯</kbd> → <strong>スニペット管理</strong> から行えます。'
+        ],
+        hint: 'フォルダピルを切り替えてスニペットを選んでみてください',
+        mount(root, done) {
+          const data = { biz: ['打ち合わせお礼メール (/thanks)', '請求書送付テンプレート (/invoice)'], dev: ['PR レビュー依頼 (/review)', 'バグ報告フォーマット (/bug)'] };
+          let f = 'biz';
+          root.innerHTML = `
+            <div class="row-flex" style="margin-bottom:10px;">
+              <button class="btn active" data-f="biz">🟠 ビジネス</button>
+              <button class="btn" data-f="dev">🟣 開発</button>
+            </div>
+            <div class="mini-window" id="p22-list"></div>`;
+          const render = () => {
+            root.querySelectorAll('[data-f]').forEach(b => b.classList.toggle('active', b.dataset.f === f));
+            root.querySelector('#p22-list').innerHTML = data[f].map(t => `<div class="item-line"><span>${t}</span><span class="meta">クリックで貼付</span></div>`).join('');
+            root.querySelectorAll('#p22-list .item-line').forEach(el => el.onclick = () => { done(); toast('スニペットを呼び出しました！'); });
+          };
+          root.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { f = b.dataset.f; render(); done(); });
+          render();
+        }
+      },
+      {
+        id: '23', cat: 'D. スニペット＆テンプレート', title: '穴埋めテンプレート＆同期/JSON入出力',
+        desc: '{{name}} や {{deliverable:既定値}}、{{date}} を含むテンプレートを選ぶと、貼り付け直前にミニ入力フォームが開いて自動置換されます。',
+        steps: [
+          'スニペット管理で <code>{{name}}</code> や <code>{{date}}</code> を含む本文を登録します。',
+          'パネルからそのスニペットを選ぶと <strong>穴埋め入力フォーム</strong> が自動表示されます。',
+          '空欄を入力して <kbd>Ctrl</kbd>+<kbd>Enter</kbd> で完成文をそのまま貼り付けます（JSON 書き出し／同期フォルダ対応）。'
+        ],
+        hint: '下の会社名・担当者名を変えるとプレビューがリアルタイム更新されます',
+        mount(root, done) {
+          root.innerHTML = `
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+              <div><label style="font-size:11.5px;font-weight:700;color:var(--accent);">{{company}}</label><input id="p23-c" class="input" value="株式会社アトラス" /></div>
+              <div><label style="font-size:11.5px;font-weight:700;color:var(--accent);">{{name}}</label><input id="p23-n" class="input" value="田中" /></div>
+            </div>
+            <div class="out-box" id="p23-prev" style="margin-bottom:10px;"></div>
+            <button class="btn primary" id="p23-cp">生成結果をコピー (Ctrl+Enter)</button>`;
+          const today = new Date().toISOString().slice(0, 10).replace(/-/g, '/');
+          const render = (mark) => {
+            const c = root.querySelector('#p23-c').value, n = root.querySelector('#p23-n').value;
+            root.querySelector('#p23-prev').textContent = `${c} ${n} 様\n\nお世話になっております。本日（${today}）の打ち合わせありがとうございました。`;
+            if (mark) done();
+          };
+          root.querySelector('#p23-c').oninput = () => render(true);
+          root.querySelector('#p23-n').oninput = () => render(true);
+          root.querySelector('#p23-cp').onclick = async () => { try { await navigator.clipboard.writeText(root.querySelector('#p23-prev').textContent); } catch {} done(); toast('穴埋め済みテキストをコピーしました！'); };
+          render(false);
+        }
+      },
+
+      // E. プライバシー・常駐
+      {
+        id: '24', cat: 'E. プライバシー・常駐運用', title: '暗号化 DB・除外アプリ・Windows 自動起動',
+        desc: '履歴 DB は SQLCipher＋Windows DPAPI で暗号化保護。パスワード管理アプリは自動除外され、システムトレイに常駐します。',
+        steps: [
+          '<strong>暗号化：</strong>履歴 DB（<code>%LOCALAPPDATA%\\CursorClip\\history.db</code>）は SQLCipher で暗号化、鍵は Windows ユーザー専用 DPAPI で保護。',
+          '<strong>自動除外：</strong>1Password / Bitwarden / KeePassXC 等からのコピーと Windows 機密形式は中身を読まず自動スキップ。',
+          '<strong>常駐＆更新：</strong>Windows ログオン自動起動済み。コード更新時は <code>.\\scripts\\install.ps1</code> で一発アップデート可能。'
+        ],
+        hint: '下のボタンを押して更新コマンドをコピーできます',
+        mount(root, done) {
+          root.innerHTML = `
+            <div class="mini-window" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+              <code style="font-family:var(--font-mono);font-size:12.5px;">.\\scripts\\install.ps1</code>
+              <button class="btn primary" id="p24-cp">更新コマンドをコピー</button>
+            </div>
+            <div class="out-box" style="font-size:12.5px;">常駐実行ファイル: %LOCALAPPDATA%\\CursorClip\\app\\CursorClip.App.exe\n自動起動レジストリ: HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\CursorClip</div>`;
+          root.querySelector('#p24-cp').onclick = async () => { try { await navigator.clipboard.writeText('.\\scripts\\install.ps1'); } catch {} done(); toast('更新コマンドをコピーしました'); };
+        }
+      }
+    ];
+
+    let curIndex = 0;
+
+    function updateProgress() {
+      document.getElementById('prog-text').textContent = `${doneSet.size} / ${lessons.length}`;
+      document.getElementById('prog-fill').style.width = `${(doneSet.size / lessons.length) * 100}%`;
+    }
+
+    function renderSidebar() {
+      const list = document.getElementById('side-list');
+      let lastCat = '';
+      list.innerHTML = lessons.map((l, i) => {
+        const hdr = l.cat !== lastCat ? `<div class="cat-label">${lastCat = l.cat}</div>` : '';
+        return `${hdr}<button class="nav-item ${i===curIndex?'active':''} ${doneSet.has(l.id)?'done':''}" data-idx="${i}">
+          <span class="num-pill">${l.id}</span>
+          <span class="nav-title">${l.title}</span>
+          <span class="done-mark">✓</span>
+        </button>`;
+      }).join('');
+      list.querySelectorAll('.nav-item').forEach(b => b.onclick = () => openLesson(Number(b.dataset.idx)));
+      const sel = document.getElementById('mobile-select');
+      if (sel) {
+        sel.innerHTML = lessons.map((l, i) => `<option value="${i}" ${i===curIndex?'selected':''}>#${l.id} ${l.title}${doneSet.has(l.id)?' ✓':''}</option>`).join('');
+      }
+    }
+
+    document.getElementById('mobile-select').onchange = e => openLesson(Number(e.target.value));
+
+    function openLesson(index) {
+      curIndex = Math.max(0, Math.min(lessons.length - 1, index));
+      const l = lessons[curIndex];
+      document.getElementById('l-cat').textContent = l.cat;
+      document.getElementById('l-num').textContent = `機能 #${l.id}`;
+      document.getElementById('l-title').textContent = l.title;
+      document.getElementById('l-desc').textContent = l.desc;
+      document.getElementById('l-steps').innerHTML = l.steps.map(s => `<li>${s}</li>`).join('');
+      const tipEl = document.getElementById('l-tip');
+      tipEl.style.display = l.tip ? 'block' : 'none';
+      tipEl.textContent = l.tip || '';
+      document.getElementById('pg-hint').textContent = l.hint || '';
+      document.getElementById('l-counter').textContent = `${curIndex + 1} / ${lessons.length}`;
+      document.getElementById('btn-prev').disabled = curIndex === 0;
+      document.getElementById('btn-next').disabled = curIndex === lessons.length - 1;
+      document.getElementById('btn-mark-done').textContent = doneSet.has(l.id) ? '✓ 体験済み' : '体験済みにする';
+
+      const body = document.getElementById('pg-body');
+      body.innerHTML = '';
+      l.mount(body, () => {
+        markDone(l.id);
+        document.getElementById('btn-mark-done').textContent = '✓ 体験済み';
+      });
+      renderSidebar();
+      updateProgress();
+    }
+
+    document.getElementById('btn-prev').onclick = () => openLesson(curIndex - 1);
+    document.getElementById('btn-next').onclick = () => openLesson(curIndex + 1);
+    document.getElementById('btn-mark-done').onclick = () => {
+      markDone(lessons[curIndex].id);
+      document.getElementById('btn-mark-done').textContent = '✓ 体験済み';
+      toast(`#${lessons[curIndex].id} を体験済みにしました`);
+    };
+
+    openLesson(0);
+  </script>
+</body>
+</html>

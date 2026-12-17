@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>CursorClip.Core</RootNamespace>
+    <AssemblyName>CursorClip.Core</AssemblyName>
+  </PropertyGroup>
+</Project>

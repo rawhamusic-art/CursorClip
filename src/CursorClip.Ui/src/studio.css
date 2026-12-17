@@ -1,0 +1,180 @@
+.studio {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 18px;
+  gap: 13px;
+  overflow: clip;
+}
+.studio-header, .studio-footer, h1, h2, .image-tools { display: flex; gap: 10px; align-items: center }
+.studio-header { flex: none; gap: 10px; min-height: 32px }
+h1, h2 { font-size: 16px; font-weight: 650; letter-spacing: .018em; line-height: 1.45 }
+h1 { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+h1 svg, h2 svg { color: var(--accent); flex-shrink: 0 }
+h2 { font-size: 14px; font-weight: 650 }
+.studio-footer { margin-top: auto }
+.studio-footer .action { height: 32px; padding-inline: 15px }
+.studio .surface { background-color: var(--inset); border-color: var(--border) }
+.caption, .preview .caption { color: var(--muted-foreground); font-size: 12px }
+.field { display: flex; flex-direction: column; gap: 6px; font-weight: 500; min-width: 0; font-size: 13px }
+.field > span:first-child { text-overflow: ellipsis; overflow: hidden; white-space: nowrap }
+textarea.editor {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 13px;
+  resize: none;
+  outline: none;
+  border-radius: 15px;
+  background-color: var(--inset);
+  box-shadow: inset 0 0 0 1px var(--border);
+  color: var(--foreground);
+  caret-color: var(--brand);
+}
+textarea.editor:focus-visible { box-shadow: inset 0 0 0 1px var(--ring) }
+.choice { width: 100%; gap: 6px; min-width: 0 }
+.choice > :first-child { font-size: 13px; line-height: 19.5px }
+.choice [data-glass-host] { height: 34px; padding-inline: 15px; font-size: 13px; min-width: 0 }
+.choice [data-glass-host] > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+[data-glass-popup] { font-size: 13px; color: var(--foreground) }
+[data-glass-popup]:not([data-glass-ready]) { background-color: var(--floating) }
+[data-glass-popup] [role=option] { height: 34px }
+.text-neutral-500 { color: var(--muted-foreground) }
+/* The kit keeps the native controls accessible when WebGL2 is unavailable.
+   Restore visible tracks to those controls while the CSS material is active. */
+.crystal:has(> .shell:not([data-glass-ready])) [role=switch],
+.crystal:has(> .shell:not([data-glass-ready])) [role=checkbox] { background: #8092ae66; border: 1px solid #cbe9ff42 }
+.crystal:has(> .shell:not([data-glass-ready])) [aria-checked=true]:is([role=switch],[role=checkbox]) { background: #288bfd }
+.crystal:has(> .shell:not([data-glass-ready])) [role=switch]::after {
+  content: ''; position: absolute; inset: 2px auto 2px 2px; aspect-ratio: 1.2; background: white; border-radius: inherit;
+}
+.crystal:has(> .shell:not([data-glass-ready])) [role=switch][aria-checked=true]::after { inset-inline: auto 2px }
+.crystal:has(> .shell:not([data-glass-ready])) [role=checkbox][aria-checked=true]::after { content: '✓'; font-size: 14px }
+.crystal:has(> .shell:not([data-glass-ready])) [data-slot=slider-track] { background: linear-gradient(#8092ae77,#8092ae77) center / 100% 6px no-repeat }
+.crystal:has(> .shell:not([data-glass-ready])) [data-slot=slider-thumb]::before {
+  content: ''; display: block; border-radius: 100%; width: 14px; height: 14px; translate: -50% -50%; background: white;
+}
+
+.variables { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-height: 154px; padding: 3px }
+.variables .field > span:first-child { font: 600 13px/20px var(--font-mono); color: var(--accent) }
+.tags { display: flex; gap: 4px; overflow: auto; flex-shrink: 0; scrollbar-width: none; max-width: 100% }
+.tag { flex-shrink: 0; padding: 2px 9px; font-size: 12px; border-radius: 12px; background: var(--selection); color: var(--accent) }
+.text-studio [role=toolbar] button { font-size: 12px; padding-inline: 10px }
+.colors { gap: 10px; padding: 15px 18px }
+.current-color { width: 27px; height: 27px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--border), var(--small-shadow) }
+.formats { display: grid; gap: 4px }
+.format {
+  display: flex; align-items: center; gap: 3px;
+  background: var(--inset); border-radius: 20px; padding: 2px 5px 2px 13px;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.format code { flex: 1; min-width: 0; font-size: 12px; user-select: text; overflow-wrap: anywhere }
+.format button:hover { color: var(--accent) }
+.format svg { width: 14px; height: 14px }
+.picker { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 2px 2px 4px }
+.spectrum {
+  position: relative; cursor: crosshair; touch-action: none; border-radius: 11px;
+  flex: 1; min-height: 90px;
+  background-image: linear-gradient(transparent,#000), linear-gradient(90deg,#fff,transparent);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.hue {
+  appearance: none; width: 100%; height: 13px; cursor: pointer; border-radius: 20px;
+  background: linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);
+}
+.spectrum span, .hue::-webkit-slider-thumb {
+  appearance: none; display: block; width: 17px; height: 17px;
+  border-radius: 50%; border: 2px solid white;
+  box-shadow: 0 0 0 1px #0003, 0 1px 4px #08123744;
+}
+.spectrum span { position: absolute; translate: -50% -50%; pointer-events: none }
+.hue::-webkit-slider-thumb { background: transparent }
+.channel-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px 22px; padding: 0 4px }
+.channel-grid > div { gap: 0 }
+.channel-grid > div > div:first-child { font-size: 12px }
+.settings .studio-header { gap: 15px }
+.settings .studio-header .nav [role=radio] { padding-inline: 16px }
+.settings-body, .settings-body .surface { display: flex; flex-direction: column; gap: 14px }
+.settings-body { flex: 1; padding: 3px; margin: -3px }
+.settings-body .surface { padding: 18px; gap: 14px; flex-shrink: 0 }
+.settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; flex: 1 }
+.settings-grid .surface { justify-content: space-between; padding-block: 18px; min-width: 0 }
+.settings-grid .nav [role=radio] { padding-inline: 9px; font-size: 12px }
+.settings-grid h2 { padding-bottom: 13px; border-bottom: 1px solid var(--border) }
+.stats { display: flex; justify-content: space-between; color: var(--muted-foreground); padding-right: 16px }
+.stats strong { display: block; font-size: 23px; font-weight: 600; color: var(--foreground) }
+.app-tags, .app-tags button { display: flex; align-items: center; gap: 7px; flex-wrap: wrap }
+.app-tags button { background-color: var(--muted); border-radius: 16px; border: 1px solid var(--border); padding: 4px 12px; font-size: 12px }
+.app-tags button:hover { background: #ffabbc33 }
+.path { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; padding-block: 5px; overflow-wrap: anywhere }
+.columns { display: grid; grid-template-columns: 145px 203px minmax(0,1fr); gap: 11px; flex: 1; min-height: 0 }
+.columns .surface { min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: 11px; padding: 12px }
+.columns .edit-snippet { padding: 17px }
+.columns header { display: flex; justify-content: space-between; align-items: center; padding-inline: 6px }
+.columns button:not(.action) svg { width: 16px; height: 16px }
+.columns .side-row { width: 100%; display: flex; align-items: center; gap: 8px; padding: 10px; border-radius: 12px; margin-bottom: 4px; font-weight: 550 }
+.columns .snippet { flex-direction: column; align-items: stretch; text-align: left; gap: 2px }
+.snippet small { font-size: 11px; color: var(--muted-foreground) }
+.insert button { padding-inline: 8px }
+.edit-snippet textarea { height: auto; flex: 1 }
+.image-tools, .inks { display: flex; align-items: center; justify-content: space-between }
+.image-tools { justify-content: center; gap: 14px }
+.image-tools [role=toolbar] { padding: 3px }
+.image-tools [role=toolbar] button { height: 30px; padding-inline: 11px; font-size: 12px }
+.image-tools [role=toolbar] button[aria-pressed=true] { background: var(--brand); color: white }
+.inks { gap: 10px; padding: 9px 12px; border-radius: 24px; background: var(--inset); box-shadow: 0 0 0 1px var(--border), var(--small-shadow) }
+.inks button { width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 1px 1px #ffffffe6, inset 0 0 0 1px var(--border) }
+.inks button[aria-pressed=true] { outline: 2px solid var(--accent); outline-offset: 2px }
+.workbench { flex: 1; display: flex; gap: 12px; min-height: 0 }
+.matte {
+  container-type: size;
+  position: relative;
+  flex: 1;
+  padding: 14px;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--hover);
+}
+.artboard { position: relative; box-shadow: 0 4px 16px #12284826 }
+.artboard canvas { display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: none }
+.stroke { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
+.inline-text { position: absolute; bottom: 12px; display: flex; gap: 6px; border-radius: 24px; background: var(--floating); padding: 7px }
+.inspector { display: flex; flex-direction: column; justify-content: space-between; width: 224px; padding: 16px 17px; gap: 8px }
+
+.inspector hr { border-color: var(--border) }
+.estimate { align-self: center; background: var(--muted); padding: 5px 11px; border-radius: 15px; font-size: 12px; color: var(--foreground); font-variant-numeric: tabular-nums }
+@container (max-width: 790px) {
+  .studio:is(.image-studio,.manager) { overflow: auto }
+  .workbench, .image-tools { min-width: 750px }
+  .columns { min-width: 750px }
+}
+@container (max-width: 670px) {
+  .studio { padding: 13px; gap: 11px }
+  .studio-header, .studio-footer { flex-wrap: wrap }
+  .settings .studio-header .nav { max-width: 100%; overflow-x: auto }
+  .settings .studio-header .nav [role=radio] { padding-inline: 7px }
+  .settings .studio-header > div, .manager .studio-header > div { order: 1; width: 100% }
+  .settings .studio-header > button, .manager .studio-header > button { margin-left: auto }
+  .settings-grid { grid-template-columns: 1fr }
+  .settings-body .grid-cols-3 { grid-template-columns: 1fr }
+  .settings-body .surface > .flex { flex-wrap: wrap }
+  .settings-body .surface { padding: 12px }
+}
+@container (max-width: 445px) {
+  .studio { overflow: auto }
+  .colors .studio-header { gap: 5px }
+  .text-studio .caption { display: none }
+  .text-studio .studio-header { justify-content: space-between; gap: 5px }
+  .text-studio [role=toolbar] button { padding-inline: 5px; font-size: 11px }
+  .variables { grid-template-columns: 1fr }
+  .channel-grid { gap: 5px 12px }
+  .format code { font-size: 11px }
+  .template .surface, .text-studio .editor { min-height: 110px }
+}
+@media (max-height: 560px) { .image-studio, .manager { overflow: auto } }
+@media (max-height: 455px) { .colors, .template { overflow: auto } }
+.workbench { min-height: 425px }
+.columns { min-height: 465px }

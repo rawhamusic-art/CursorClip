@@ -1,0 +1,172 @@
+<Window x:Class="CursorClip.App.Settings.SnippetManagerDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="スニペット管理" Width="840" Height="560" MinWidth="840" MinHeight="480"
+        Background="{StaticResource BrushBgPanel}" Foreground="{StaticResource BrushTextPrimary}"
+        WindowStartupLocation="CenterOwner" Loaded="OnLoaded">
+    <Window.Resources>
+        <Style TargetType="Button" BasedOn="{StaticResource DarkButtonStyle}"/>
+        <Style TargetType="TextBox" BasedOn="{StaticResource DarkTextBoxStyle}"/>
+        <Style TargetType="ComboBox" BasedOn="{StaticResource DarkComboBoxStyle}">
+            <Setter Property="MinHeight" Value="30"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <ToggleButton Focusable="False" ClickMode="Press"
+                                          IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border x:Name="Frame" Background="{StaticResource BrushBgInput}"
+                                                BorderThickness="1" BorderBrush="{StaticResource BrushBorderSubtle}" CornerRadius="4">
+                                            <Path HorizontalAlignment="Right" VerticalAlignment="Center" Margin="10"
+                                                  Data="M0,0 L4,4 8,0" Stroke="{StaticResource BrushAccentSky}"/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource BrushAccentSky}"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <ContentPresenter Margin="9,4,30,4" VerticalAlignment="Center" IsHitTestVisible="False"
+                                              Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                              ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"/>
+                            <Popup x:Name="PART_Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True">
+                                <Border MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
+                                        MaxHeight="{TemplateBinding MaxDropDownHeight}" Background="{StaticResource BrushBgPanel}"
+                                        BorderBrush="{StaticResource BrushBorderSubtle}" BorderThickness="1">
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto"><ItemsPresenter/></ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="ComboBoxItem">
+            <Setter Property="Foreground" Value="{StaticResource BrushTextPrimary}"/>
+            <Setter Property="Padding" Value="8,5"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBoxItem">
+                        <Border x:Name="Row" Background="Transparent" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="Row" Property="Background" Value="{StaticResource BrushBgCardHover}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="ListBox">
+            <Setter Property="Background" Value="{StaticResource BrushBgInput}"/>
+            <Setter Property="Foreground" Value="{StaticResource BrushTextPrimary}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BrushBorderSubtle}"/>
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto"/>
+        </Style>
+        <Style TargetType="ListBoxItem">
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Row" Background="Transparent" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Row" Property="Background" Value="{StaticResource BrushBgCardHover}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Row" Property="Background" Value="{StaticResource BrushAccentTint}"/>
+                                <Setter Property="Foreground" Value="{StaticResource BrushAccentSky}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="Caption" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource BrushTextSecondary}"/>
+            <Setter Property="Margin" Value="0,10,0,5"/>
+        </Style>
+    </Window.Resources>
+    <DockPanel Margin="16">
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
+            <Button DockPanel.Dock="Right" Content="閉じる" Click="Dismiss" Width="88"/>
+            <StackPanel Orientation="Horizontal">
+                <Button Content="JSON エクスポート" Click="Export" Margin="0,0,6,0"/><Button Content="JSON インポート" Click="Import" Margin="0,0,6,0"/>
+                <TextBlock Text="JSON は平文で、画像はパスのみです。" VerticalAlignment="Center"
+                           Foreground="{StaticResource BrushTextSecondary}"/>
+            </StackPanel>
+        </DockPanel>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="174"/>
+                <ColumnDefinition Width="192"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <DockPanel Margin="0,0,12,0">
+                <TextBlock DockPanel.Dock="Top" Style="{StaticResource Caption}" Text="フォルダ"/>
+                <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                    <Button Content="+ フォルダ" Click="AddFolder"/>
+                    <UniformGrid Columns="2" Margin="0,6,0,0">
+                        <Button x:Name="RenameButton" Content="名前変更" Click="RenameFolder" Padding="4,6"/>
+                        <Button x:Name="RemoveButton" Content="削除" Click="DeleteFolder" Margin="6,0,0,0"/>
+                    </UniformGrid>
+                </StackPanel>
+                <ListBox x:Name="Folders" DisplayMemberPath="Name" SelectionChanged="FolderChanged"/>
+            </DockPanel>
+            <DockPanel Grid.Column="1" Margin="0,0,14,0">
+                <TextBlock DockPanel.Dock="Top" Style="{StaticResource Caption}" Text="スニペット"/>
+                <Button DockPanel.Dock="Bottom" Content="新規スニペット" Margin="0,8,0,0" Click="NewSnippet"/>
+                <ListBox x:Name="Snippets" DisplayMemberPath="Title" SelectionChanged="SnippetChanged"/>
+            </DockPanel>
+            <DockPanel Grid.Column="2">
+                <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                    <Button x:Name="DeleteButton" Content="削除" Style="{StaticResource DangerButtonStyle}" Click="DeleteSnippet"/>
+                    <Button HorizontalAlignment="Right" Width="96" Content="保存" Click="Save" Style="{StaticResource AccentButtonStyle}"/>
+                </DockPanel>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="タイトル" Style="{StaticResource Caption}"/>
+                        <TextBox x:Name="SnippetTitle"/>
+                        <UniformGrid Columns="2">
+                            <StackPanel Margin="0,0,6,0">
+                                <TextBlock Text="フォルダ" Style="{StaticResource Caption}"/>
+                                <ComboBox x:Name="Destination" DisplayMemberPath="Name"/>
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="コンテンツの種類" Style="{StaticResource Caption}"/>
+                                <ComboBox x:Name="Kind" SelectionChanged="KindChanged"/>
+                            </StackPanel>
+                        </UniformGrid>
+                        <TextBlock Text="ショートカットエイリアス" Style="{StaticResource Caption}"/>
+                        <TextBox x:Name="Alias"/>
+                        <StackPanel x:Name="TextEditor">
+                            <TextBlock Style="{StaticResource Caption}" Text="本文・テンプレート"/>
+                            <WrapPanel Margin="0,0,0,6">
+                                <Button Style="{StaticResource ChipButtonStyle}" Margin="0,0,4,0" Content="{}{{name}}" Click="Insert"/>
+                                <Button Style="{StaticResource ChipButtonStyle}" Margin="0,0,4,0" Content="{}{{date}}" Click="Insert"/>
+                                <Button Style="{StaticResource ChipButtonStyle}" Margin="0,0,4,0" Content="{}{{time}}" Click="Insert"/>
+                                <Button Style="{StaticResource ChipButtonStyle}" Margin="0,0,4,0" Content="{}{{clipboard}}" Click="Insert"/>
+                            </WrapPanel>
+                            <TextBox x:Name="Body" Height="122" TextWrapping="Wrap" VerticalContentAlignment="Top"
+                                     VerticalScrollBarVisibility="Auto" AcceptsReturn="True" TextChanged="Detect"/>
+                            <WrapPanel x:Name="Chips" Margin="0,6,0,0"/>
+                        </StackPanel>
+                        <StackPanel x:Name="ImageEditor" Visibility="Collapsed" Margin="0,12,0,0">
+                            <Button Content="画像ファイルを選択..." Click="PickImage"/>
+                            <Image x:Name="Thumbnail" Height="142" Margin="0,8,0,0"/>
+                            <TextBlock x:Name="ImageStatus" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+        </Grid>
+    </DockPanel>
+</Window>

@@ -1,0 +1,84 @@
+<Window x:Class="CursorClip.App.Editors.ColorEditorDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="カラーを編集" Foreground="{StaticResource BrushTextPrimary}"
+        Width="480" Height="480" WindowStartupLocation="CenterOwner" Background="{StaticResource BrushBgPanel}"
+        ShowInTaskbar="False" PreviewKeyDown="OnKey" ResizeMode="NoResize">
+    <Window.Resources>
+        <Style TargetType="Button" BasedOn="{StaticResource DarkButtonStyle}">
+            <Setter Property="Margin" Value="3"/>
+        </Style>
+        <Style TargetType="TextBox" BasedOn="{StaticResource DarkTextBoxStyle}"/>
+    </Window.Resources>
+    <StackPanel Margin="12">
+        <Grid Height="54">
+            <Border x:Name="Swatch" CornerRadius="9" Margin="0,0,154,0"/>
+            <TextBox x:Name="Hex" HorizontalAlignment="Right" VerticalAlignment="Center" Width="142" FontFamily="Consolas" FontSize="18"/>
+        </Grid>
+        <UniformGrid Columns="2" Rows="3" Margin="0,8">
+            <DockPanel Height="31" Margin="4,0">
+                <TextBlock Width="20" Text="R" VerticalAlignment="Center"/>
+                <TextBlock Width="34" DockPanel.Dock="Right" TextAlignment="Right" VerticalAlignment="Center" Text="{Binding Value, ElementName=R, StringFormat=F0}"/>
+                <Slider x:Name="R" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"/>
+            </DockPanel>
+            <DockPanel Height="31" Margin="4,0">
+                <TextBlock Width="20" Text="H" VerticalAlignment="Center"/>
+                <TextBlock Width="34" DockPanel.Dock="Right" TextAlignment="Right" VerticalAlignment="Center" Text="{Binding Value, ElementName=H, StringFormat=F0}"/>
+                <Slider x:Name="H" Maximum="360" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"/>
+            </DockPanel>
+            <DockPanel Height="31" Margin="4,0">
+                <TextBlock Width="20" Text="G" VerticalAlignment="Center"/>
+                <TextBlock Width="34" DockPanel.Dock="Right" TextAlignment="Right" VerticalAlignment="Center" Text="{Binding Value, ElementName=G, StringFormat=F0}"/>
+                <Slider x:Name="G" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"/>
+            </DockPanel>
+            <DockPanel Height="31" Margin="4,0">
+                <TextBlock Width="20" Text="S" VerticalAlignment="Center"/>
+                <TextBlock Width="34" DockPanel.Dock="Right" TextAlignment="Right" VerticalAlignment="Center" Text="{Binding Value, ElementName=S, StringFormat=F0}"/>
+                <Slider x:Name="S" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"/>
+            </DockPanel>
+            <DockPanel Height="31" Margin="4,0">
+                <TextBlock Width="20" Text="B" VerticalAlignment="Center"/>
+                <TextBlock Width="34" DockPanel.Dock="Right" TextAlignment="Right" VerticalAlignment="Center" Text="{Binding Value, ElementName=B, StringFormat=F0}"/>
+                <Slider x:Name="B" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"/>
+            </DockPanel>
+            <DockPanel Height="31" Margin="4,0">
+                <TextBlock Width="20" Text="L" VerticalAlignment="Center"/>
+                <TextBlock Width="34" DockPanel.Dock="Right" TextAlignment="Right" VerticalAlignment="Center" Text="{Binding Value, ElementName=L, StringFormat=F0}"/>
+                <Slider x:Name="L" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"/>
+            </DockPanel>
+        </UniformGrid>
+        <Border Background="{StaticResource BrushBgCard}" CornerRadius="7" Padding="6,2" Margin="0,2">
+            <DockPanel>
+                <RadioButton x:Name="PickHex" Content="HEX" GroupName="Format" Foreground="{StaticResource BrushTextPrimary}" Width="76" VerticalAlignment="Center" IsChecked="true"/>
+                <Button DockPanel.Dock="Right" Content="貼り付け" Tag="Hex" Click="Paste" Padding="6,4"/>
+                <Button DockPanel.Dock="Right" Content="コピー" Tag="Hex" Click="Copy" Padding="6,4"/>
+                <TextBlock x:Name="ValueHex" FontFamily="Consolas" FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap"/>
+            </DockPanel>
+        </Border>
+        <Border Background="{StaticResource BrushBgCard}" CornerRadius="7" Padding="6,2" Margin="0,2">
+            <DockPanel>
+                <RadioButton x:Name="PickRgb" Content="RGB" GroupName="Format" Foreground="{StaticResource BrushTextPrimary}" Width="76" VerticalAlignment="Center" IsChecked="false"/>
+                <Button DockPanel.Dock="Right" Content="貼り付け" Tag="Rgb" Click="Paste" Padding="6,4"/>
+                <Button DockPanel.Dock="Right" Content="コピー" Tag="Rgb" Click="Copy" Padding="6,4"/>
+                <TextBlock x:Name="ValueRgb" FontFamily="Consolas" FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap"/>
+            </DockPanel>
+        </Border>
+        <Border Background="{StaticResource BrushBgCard}" CornerRadius="7" Padding="6,2" Margin="0,2">
+            <DockPanel>
+                <RadioButton x:Name="PickHsl" Content="HSL" GroupName="Format" Foreground="{StaticResource BrushTextPrimary}" Width="76" VerticalAlignment="Center" IsChecked="false"/>
+                <Button DockPanel.Dock="Right" Content="貼り付け" Tag="Hsl" Click="Paste" Padding="6,4"/>
+                <Button DockPanel.Dock="Right" Content="コピー" Tag="Hsl" Click="Copy" Padding="6,4"/>
+                <TextBlock x:Name="ValueHsl" FontFamily="Consolas" FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap"/>
+            </DockPanel>
+        </Border>
+        <Border Background="{StaticResource BrushBgCard}" CornerRadius="7" Padding="6,2" Margin="0,2">
+            <DockPanel>
+                <RadioButton x:Name="PickOklch" Content="OKLCH" GroupName="Format" Foreground="{StaticResource BrushTextPrimary}" Width="76" VerticalAlignment="Center" IsChecked="false"/>
+                <Button DockPanel.Dock="Right" Content="貼り付け" Tag="Oklch" Click="Paste" Padding="6,4"/>
+                <Button DockPanel.Dock="Right" Content="コピー" Tag="Oklch" Click="Copy" Padding="6,4"/>
+                <TextBlock x:Name="ValueOklch" FontFamily="Consolas" FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap"/>
+            </DockPanel>
+        </Border>
+        <Button Content="キャンセル (Esc)" IsCancel="True" HorizontalAlignment="Right"/>
+    </StackPanel>
+</Window>
